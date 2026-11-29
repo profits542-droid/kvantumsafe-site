@@ -279,6 +279,26 @@ tr:last-child td { border-bottom: 0; }
 
 .site-footer { border-top: 1px solid var(--line); }
 .footer-bar a { color: var(--muted); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.footer-links a { text-decoration: none; }
+.footer-links a.is-active { color: #e0b65a; }
+.media-player {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 182, 90, 0.28);
+  background: #0a0f1d;
+}
+.media-player video { display: block; max-width: 100%; height: auto; background: #0a0f1d; }
+.media-shot {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 182, 90, 0.28);
+}
 
 .pro { display: grid; gap: 56px; }
 .pro > * { min-width: 0; }
@@ -560,4 +580,6 @@ button.mail-open:hover { background: rgba(224, 182, 90, 0.12); }
   .site-nav a { font-size: 0.82rem; line-height: 1.2; }
   .site-nav a.nav-cloud { padding: 6px 10px; }
   .footer-bar p { margin: 0; }
+  .doc-actions { gap: 8px; }
+  .doc-link { flex: 1 1 auto; text-align: center; }
 }

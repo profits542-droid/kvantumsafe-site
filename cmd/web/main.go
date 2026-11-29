@@ -44,6 +44,7 @@ func main() {
 	mux.HandleFunc("GET /{$}", app.Home)
 	mux.HandleFunc("POST /order", app.OrderAgent)
 	mux.HandleFunc("GET /about", app.About)
+	mux.HandleFunc("GET /media", app.Media)
 	mux.HandleFunc("GET /marketplace", app.Marketplace)
 	mux.HandleFunc("GET /studio", app.Studio)
 	mux.HandleFunc("POST /studio/export", app.ExportDataset)
@@ -63,7 +64,7 @@ func main() {
 	mux.HandleFunc("POST /admin/edit-content", app.EditContent)
 	mux.HandleFunc("POST /admin/edit-product", app.EditProduct)
 	mux.HandleFunc("GET /admin", app.Admin)
-	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath.Join(root, "ui", "static")))))
+	mux.Handle("GET /static/", staticHandler(filepath.Join(root, "ui", "static")))
 	mux.Handle("GET /docs/", docsHandler(filepath.Join(root, "ui", "static", "docs")))
 
 	server := &http.Server{
@@ -134,6 +135,31 @@ type statusRecorder struct {
 func (s *statusRecorder) WriteHeader(code int) {
 	s.status = code
 	s.ResponseWriter.WriteHeader(code)
+}
+
+func (s *statusRecorder) Unwrap() http.ResponseWriter {
+	return s.ResponseWriter
+}
+
+// staticHandler serves ui/static at /static/, including ui/static/media.
+// http.FileServer uses ServeContent, which answers Range requests with 206
+// so an HTML5 player can seek inside the pitch videos.
+// Media responses clear the server write deadline: pitch files are streamed
+// and would otherwise be cut off by Server.WriteTimeout.
+func staticHandler(dir string) http.Handler {
+	files := http.StripPrefix("/static/", http.FileServer(http.Dir(dir)))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/static/media/") {
+			rc := http.NewResponseController(w)
+			if err := rc.SetWriteDeadline(time.Time{}); err != nil {
+				log.Printf("media write deadline: %v", err)
+			}
+			if err := rc.SetReadDeadline(time.Time{}); err != nil {
+				log.Printf("media read deadline: %v", err)
+			}
+		}
+		files.ServeHTTP(w, r)
+	})
 }
 
 func docsHandler(dir string) http.Handler {

@@ -11,6 +11,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -34,6 +35,7 @@ type App struct {
 	scanAPI   *scanQuota
 	dummyHash []byte
 	exportDir string
+	mediaDir  string
 }
 
 type viewData struct {
@@ -57,6 +59,8 @@ type viewData struct {
 	Model        string
 	StudioNotice string
 	Scan         scanView
+	Pitch        string
+	DeckRU       bool
 }
 
 type scanView struct {
@@ -81,6 +85,7 @@ func New(st *store.Store, root string) (*App, error) {
 	pages := map[string]string{
 		"home":             "home.html",
 		"about":            "about.html",
+		"media":            "media.html",
 		"marketplace":      "marketplace.html",
 		"studio":           "studio.html",
 		"report":           "report.html",
@@ -117,6 +122,7 @@ func New(st *store.Store, root string) (*App, error) {
 		scanAPI:   newScanQuota(),
 		dummyHash: dummy,
 		exportDir: filepath.Join(root, "data", "exports"),
+		mediaDir:  filepath.Join(root, "ui", "static", "media"),
 	}, nil
 }
 
@@ -134,6 +140,35 @@ func (a *App) Home(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) About(w http.ResponseWriter, r *http.Request) {
 	a.renderPublic(w, r, "about")
+}
+
+func (a *App) Media(w http.ResponseWriter, r *http.Request) {
+	lang := requestLang(r)
+	data, err := a.publicView(r, lang, "", "")
+	if err != nil {
+		log.Printf("media: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	data.Pitch = pitchTrack(r, lang)
+	data.DeckRU = fileExists(filepath.Join(a.mediaDir, "deck_ru.pdf"))
+	a.render(w, "media", data)
+}
+
+func pitchTrack(r *http.Request, lang string) string {
+	switch r.URL.Query().Get("pitch") {
+	case "en", "ru":
+		return r.URL.Query().Get("pitch")
+	}
+	if lang == "en" {
+		return "en"
+	}
+	return "ru"
+}
+
+func fileExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir()
 }
 
 func (a *App) Marketplace(w http.ResponseWriter, r *http.Request) {

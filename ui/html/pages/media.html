@@ -1,0 +1,47 @@
+{{define "title"}}{{if eq .Lang "en"}}Media & Press Kit{{else}}Медиа-кит и презентационные материалы{{end}}{{end}}
+
+{{define "main"}}
+<div class="pro">
+  <section>
+    <p class="eyebrow">{{if eq .Lang "en"}}Press{{else}}Для прессы{{end}}</p>
+    <h1>{{if eq .Lang "en"}}Media &amp; Press Kit{{else}}Медиа-кит и презентационные материалы{{end}}</h1>
+    <p class="lede">{{if eq .Lang "en"}}Video pitch, ecosystem architecture, pitch deck, and the computer-program certificate for Kvantum Safe.{{else}}Видеообзор экосистемы, инфографика архитектуры, презентация и свидетельство на программу для ЭВМ Kvantum Safe.{{end}}</p>
+  </section>
+
+  <section class="mandate" aria-labelledby="pitch-title">
+    <h2 id="pitch-title">{{if eq .Lang "en"}}Video Pitch{{else}}Видеообзор экосистемы{{end}}</h2>
+    <p class="hint">{{if eq .Pitch "en"}}{{if eq .Lang "en"}}English version{{else}}Английская версия ролика{{end}}{{else}}{{if eq .Lang "en"}}Russian version{{else}}Русская версия ролика{{end}}{{end}}</p>
+    <div class="media-player">
+      <video controls playsinline preload="metadata" style="width:100%; border-radius:12px;" src="/static/media/pitch_{{.Pitch}}.mp4">
+        <a href="/static/media/pitch_{{.Pitch}}.mp4">{{if eq .Lang "en"}}Download the video pitch{{else}}Скачать видеообзор{{end}}</a>
+      </video>
+    </div>
+    <div class="doc-actions">
+      <a class="doc-link" href="/media?lang={{.Lang}}&amp;pitch={{if eq .Pitch "en"}}ru{{else}}en{{end}}">{{if eq .Pitch "en"}}{{if eq .Lang "en"}}Switch to the Russian version{{else}}Переключить на русскую версию{{end}}{{else}}{{if eq .Lang "en"}}Switch to the English version{{else}}Переключить на английскую версию{{end}}{{end}}</a>
+    </div>
+  </section>
+
+  <section class="pro-block" aria-labelledby="arch-title">
+    <h2 id="arch-title">{{if eq .Lang "en"}}Ecosystem Architecture{{else}}Инфографика экосистемы{{end}}</h2>
+    <img class="media-shot" src="/static/media/infographic_{{.Lang}}.png" alt="{{if eq .Lang "en"}}Kvantum Safe ecosystem architecture{{else}}Архитектура экосистемы Kvantum Safe{{end}}" width="1600" height="900">
+    <div class="doc-actions">
+      <a class="doc-link" href="/static/media/infographic_{{.Lang}}.png" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Open full size{{else}}Открыть в полном размере{{end}}</a>
+      <a class="doc-link" href="/static/media/infographic_{{.Lang}}.png" download="infographic_{{.Lang}}.png">{{if eq .Lang "en"}}Download PNG{{else}}Скачать PNG{{end}}</a>
+    </div>
+  </section>
+
+  <section class="mandate" aria-labelledby="deck-title">
+    <h2 id="deck-title">{{if eq .Lang "en"}}Pitch Deck &amp; IP{{else}}Презентация и патентные документы{{end}}</h2>
+    <div class="doc-actions">
+      <a class="doc-link" href="/static/media/deck_en.pdf" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}View pitch deck (EN){{else}}Смотреть презентацию (EN){{end}}</a>
+      <a class="doc-link" href="/static/media/deck_en.pdf" download="deck_en.pdf">{{if eq .Lang "en"}}Download pitch deck (EN){{else}}Скачать презентацию (EN){{end}}</a>
+      {{if .DeckRU}}
+      <a class="doc-link" href="/static/media/deck_ru.pdf" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}View pitch deck (RU){{else}}Смотреть презентацию (RU){{end}}</a>
+      <a class="doc-link" href="/static/media/deck_ru.pdf" download="deck_ru.pdf">{{if eq .Lang "en"}}Download pitch deck (RU){{else}}Скачать презентацию (RU){{end}}</a>
+      {{end}}
+      <a class="doc-link" href="/docs/patent_1259.pdf" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Computer-program certificate No. 1259{{else}}Свидетельство на программу для ЭВМ № 1259{{end}}</a>
+      <a class="doc-link" href="/docs/patent_1259.pdf?download=1">{{if eq .Lang "en"}}Download certificate PDF{{else}}Скачать свидетельство PDF{{end}}</a>
+    </div>
+  </section>
+</div>
+{{end}}

@@ -15,7 +15,7 @@
   <section class="pro-block" aria-labelledby="ecosystem-title">
     <h2 id="ecosystem-title">{{if eq .Lang "en"}}Export ecosystem{{else}}Экспортная экосистема{{end}}</h2>
     <p class="lede tight">{{if eq .Lang "en"}}Kvantum Agent Studio, the external and internal scanners, and the bank gateways are built on the patented KvantumSafe Pro Framework SDK core (Certificate No. 1259 dated Nov 9, 2026).{{else}}ИИ-студия Kvantum Agent Studio, внешний и внутренний сканеры и банковские шлюзы разработаны на базе запатентованного ядра KvantumSafe Pro Framework SDK (Свидетельство КР № 1259 от 09.11.2026 г.).{{end}}</p>
-    <div class="triad triad-3">
+    <div class="triad ecosystem-grid">
       <article class="triad-card">
         <p class="module">{{if eq .Lang "en"}}01 · Studio{{else}}01 · Студия{{end}}</p>
         <h3>KVANTUM AGENT STUDIO</h3>
@@ -49,6 +49,17 @@
         <p class="hint"><a href="#order">Оставить заявку</a></p>
         {{end}}
       </article>
+      <article class="triad-card">
+        <p class="module">{{if eq .Lang "en"}}04 · Data{{else}}04 · Данные{{end}}</p>
+        <h3>KVANTUM TASKS</h3>
+        {{if eq .Lang "en"}}
+        <p>A crowdsourced platform for collecting and RLHF-labeling voice, text, and video datasets used to train AI agents and robotics. Export to JSONL and CSV.</p>
+        <p class="hint"><a href="https://tasks.kvantumsafe.tech" target="_blank" rel="noopener noreferrer">Open the data exchange →</a></p>
+        {{else}}
+        <p>Краудсорсинговая платформа сбора и RLHF-разметки голосовых, текстовых и видео-датасетов для обучения ИИ-агентов и робототехники. Экспорт в JSONL и CSV.</p>
+        <p class="hint"><a href="https://tasks.kvantumsafe.tech" target="_blank" rel="noopener noreferrer">Открыть биржу данных →</a></p>
+        {{end}}
+      </article>
     </div>
   </section>
 
@@ -62,14 +73,15 @@
       </div>
       <label for="domain">{{index .Text "intake_label"}}</label>
       <div class="intake-row">
-        <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" spellcheck="false" required maxlength="253" placeholder="bakai.kg" value="{{.Domain}}">
+        <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" spellcheck="false" required maxlength="253" placeholder="example-bank.kg" value="{{.Domain}}">
         <button type="submit">{{index .Text "intake_button"}}</button>
       </div>
       <input type="hidden" name="lang" value="{{.Lang}}">
       {{if eq .ErrorCode "invalid_domain"}}
-      <p class="form-error" role="alert">{{if eq .Lang "en"}}Enter the institution domain, for example bakai.kg.{{else}}Укажите домен организации, например bakai.kg.{{end}}</p>
+      <p class="form-error" role="alert">{{if eq .Lang "en"}}Enter the institution domain, for example example-bank.kg.{{else}}Укажите домен организации, например example-bank.kg.{{end}}</p>
       {{end}}
       <p class="hint">{{index .Text "intake_hint"}}</p>
+      <p class="hint">{{if eq .Lang "en"}}A passive audit of public DNS records and HTTP headers only.{{else}}Пассивный аудит только по публичным DNS и HTTP-заголовкам.{{end}}</p>
     </form>
     <div class="triad">
       {{range .Products}}
@@ -93,21 +105,37 @@
         <p class="module">{{if eq .Lang "en"}}DMZ{{else}}Зона ДМЗ{{end}}</p>
         <h3>{{index $.Text "gateway_title"}}</h3>
         <p>{{index $.Text "gateway_text"}}</p>
+        <p class="benefit">{{if eq .Lang "en"}}For banks and fintech: protection against payment-detail substitution at the network layer, without stopping services.{{else}}Для банков и финтеха: защита от подмены реквизитов на сетевом уровне без остановки сервисов.{{end}}</p>
       </article>
       <article>
         <p class="module">{{if eq .Lang "en"}}SDK{{else}}Комплект для встраивания{{end}}</p>
         <h3>{{index $.Text "sdk_title"}}</h3>
         <p>{{index $.Text "sdk_text"}}</p>
+        <p class="benefit">{{if eq .Lang "en"}}For in-house core banking: instant transaction checks inside the perimeter, with no data sent to an external network.{{else}}Для внутренних АБС: мгновенная проверка транзакций внутри контура без отправки данных во внешнюю сеть.{{end}}</p>
       </article>
     </div>
   </section>
 
   <section class="pro-block" id="order" aria-labelledby="order-title">
-    <h2 id="order-title">{{if eq .Lang "en"}}Order a turnkey AI agent{{else}}Заказать ИИ-агента под ключ{{end}}</h2>
+    <h2 id="order-title">{{if eq .Lang "en"}}Request a deployment or a rental{{else}}Оставить заявку на внедрение или аренду{{end}}</h2>
     {{if .Sent}}
     <p class="form-ok" role="status">{{if eq .Lang "en"}}Request received. We will reply to the contact you left.{{else}}Заявка принята. Ответим на указанный контакт.{{end}}</p>
     {{end}}
-    <form class="intake" method="post" action="/order?lang={{.Lang}}">
+    <form class="intake" id="order-form" method="post" action="/order?lang={{.Lang}}">
+      <label for="direction">{{if eq .Lang "en"}}Direction{{else}}Направление{{end}}</label>
+      <select id="direction" required>
+        {{if eq .Lang "en"}}
+        <option value="agent">AI agent development and Red-Team audit</option>
+        <option value="tasks">Dataset collection and RLHF labeling (Tasks)</option>
+        <option value="cloud">GPU / CPU capacity rental (Cloud)</option>
+        <option value="gateway">Bank gateway and compliance</option>
+        {{else}}
+        <option value="agent">Разработка ИИ-агента и Red-Team аудит</option>
+        <option value="tasks">Сбор и RLHF-разметка датасетов (Tasks)</option>
+        <option value="cloud">Аренда GPU / CPU мощностей (Cloud)</option>
+        <option value="gateway">Банковский шлюз и комплаенс</option>
+        {{end}}
+      </select>
       <label for="company">{{if eq .Lang "en"}}Organization{{else}}Организация{{end}}</label>
       <input id="company" name="company" type="text" required maxlength="120" autocomplete="organization">
       <label for="contact">{{if eq .Lang "en"}}Email or phone{{else}}Почта или телефон{{end}}</label>
@@ -118,8 +146,12 @@
       {{if eq .ErrorCode "invalid_order"}}
       <p class="form-error" role="alert">{{if eq .Lang "en"}}Check the organization, contact, and a short description of the task.{{else}}Проверьте организацию, контакт и краткое описание задачи.{{end}}</p>
       {{end}}
-      <button type="submit">{{if eq .Lang "en"}}Send request{{else}}Отправить заявку{{end}}</button>
+      <div class="order-actions">
+        <button type="submit">{{if eq .Lang "en"}}Send request{{else}}Отправить заявку{{end}}</button>
+        <a class="cta cta-line" href="https://t.me/kvantumsafe_official" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Message on Telegram{{else}}Написать в Telegram{{end}}</a>
+      </div>
     </form>
+    <script src="/static/js/order.js" defer></script>
   </section>
 
   <section class="mandate" aria-labelledby="legal-title">

@@ -26,6 +26,7 @@
         <a href="/studio?lang={{.Lang}}" class="{{if eq .Path "/studio"}}is-active{{end}}">{{if eq .Lang "en"}}Studio{{else}}Студия{{end}}</a>
         <a href="/scanner?lang={{.Lang}}" class="{{if or (eq .Path "/scanner") (eq .Path "/scanner/report") (eq .Path "/scanner/download") (eq .Path "/scanner/billing") (eq .Path "/scanner/api-docs")}}is-active{{end}}">{{if eq .Lang "en"}}Scanner{{else}}Сканер{{end}}</a>
         <a class="nav-cloud" href="https://cloud.kvantumsafe.tech/?lang={{.Lang}}" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}GPU/CPU Cloud Grid{{else}}Биржа GPU/CPU (Cloud){{end}}</a>
+        <a class="nav-cloud" href="https://tasks.kvantumsafe.tech" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Data Exchange (Tasks){{else}}Биржа данных (Tasks){{end}}</a>
       </nav>
       <nav class="lang-switch" aria-label="{{if eq .Lang "en"}}Language{{else}}Язык{{end}}">
         <a href="{{.Path}}?lang=ru{{if .Domain}}&domain={{.Domain}}{{end}}" class="{{if eq .Lang "ru"}}is-active{{end}}" lang="ru" hreflang="ru">RU</a>

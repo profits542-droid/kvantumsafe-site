@@ -427,6 +427,7 @@ tr:last-child td { border-bottom: 0; }
 }
 .triad-card p:last-child, .deploy p:last-child, .mandate p { margin: 0; color: #d5e2f0; }
 .triad-card .price { margin-top: 14px; color: #e0b65a; font-weight: 700; }
+.deploy p.benefit { margin: 12px 0 0; color: #e0b65a; font-weight: 700; }
 .mandate p + p { margin-top: 10px; }
 .mandate { background: #0d1b2a; }
 .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -471,6 +472,27 @@ tr:last-child td { border-bottom: 0; }
   border: 1px solid rgba(224, 182, 90, 0.7);
 }
 .triad-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+.ecosystem-grid.triad { grid-template-columns: repeat(2, 1fr); }
+.intake select {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: #081422;
+  font: inherit;
+}
+.intake select:focus { outline: 2px solid rgba(224, 182, 90, 0.7); outline-offset: 1px; }
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.order-actions button { width: auto; margin-top: 0; }
+.order-actions .cta { min-height: 46px; }
 .intake + .triad { margin-top: 18px; }
 textarea {
   width: 100%;
@@ -606,6 +628,8 @@ button.mail-open:hover { background: rgba(224, 182, 90, 0.12); }
 @media (max-width: 800px) {
   .hero, .desk-head, .pro-hero, .triad, .triad-3, .deploy, .field-table { grid-template-columns: 1fr; }
   .cta { width: 100%; }
+  .order-actions button,
+  .order-actions .cta { width: 100%; }
   .intake-row { flex-direction: column; }
   .intake-row button { width: 100%; }
   .page { padding-top: 28px; }
@@ -634,6 +658,10 @@ button.mail-open:hover { background: rgba(224, 182, 90, 0.12); }
   .social-row { padding-top: 14px; }
   .doc-actions { gap: 8px; }
   .doc-link { flex: 1 1 auto; text-align: center; }
+}
+
+@media (max-width: 768px) {
+  .ecosystem-grid.triad { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {

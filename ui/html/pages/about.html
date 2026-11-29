@@ -38,10 +38,15 @@
     </ul>
   </section>
 
-  <section class="mandate">
-    <h2>{{index .Text "about_legal_title"}}</h2>
-    <p>{{index .Text "about_legal"}}</p>
-    <p>{{index .Text "about_patent"}}</p>
+  <section class="mandate" aria-labelledby="legal-details-title">
+    <h2 id="legal-details-title">{{index .Text "about_legal_title"}}</h2>
+    <div class="legal-brand legal-details">
+      <img class="legal-logo" src="/static/media/official-logo.png" width="84" height="84" alt="{{if eq .Lang "en"}}Kvantum Safe LLC{{else}}ОсОО «Квантум Сейф»{{end}}">
+      <div>
+        <p>{{index .Text "about_legal"}}</p>
+        <p>{{index .Text "about_patent"}}</p>
+      </div>
+    </div>
     <div class="doc-actions">
       <a class="doc-link" href="/docs/patent_1259.pdf" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}View computer-program certificate No. 1259{{else}}Смотреть свидетельство ЭВМ № 1259{{end}}</a>
       <a class="doc-link" href="/docs/patent_1259.pdf?download=1">{{if eq .Lang "en"}}Download PDF{{else}}Скачать PDF{{end}}</a>
@@ -63,6 +68,10 @@
       <article class="triad-card">
         <h3>{{index .Text "about_role_3_title"}}</h3>
         <p>{{index .Text "about_role_3_text"}}</p>
+      </article>
+      <article class="triad-card">
+        <h3>{{index .Text "about_role_4_title"}}</h3>
+        <p>{{index .Text "about_role_4_text"}}</p>
       </article>
     </div>
   </section>

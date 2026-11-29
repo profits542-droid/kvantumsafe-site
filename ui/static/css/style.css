@@ -351,6 +351,8 @@ tr:last-child td { border-bottom: 0; }
   background: #070d19;
 }
 .legal-brand { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.legal-brand.legal-details { align-items: flex-start; }
+.legal-brand.legal-details p + p { margin-top: 12px; }
 .legal-logo { width: 84px; height: 84px; flex: 0 0 84px; object-fit: cover; border-radius: 12px; }
 .legal-brand h2 { margin: 0 0 4px; }
 .official-preview {

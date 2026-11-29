@@ -7,7 +7,7 @@
   <title>{{template "title" .}} — Kvantum Safe</title>
   <meta name="description" content="{{if eq .Lang "en"}}Kvantum Safe helps the .tech community review the public domains of banks.{{else}}Kvantum Safe помогает сообществу .tech проверять публичные домены банков.{{end}}">
   <link rel="icon" href="/static/media/official-logo.png" type="image/png">
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -19,7 +19,7 @@
           <span class="brand-tag">{{if eq .Lang "en"}}Digital trust{{else}}Цифровое доверие{{end}}</span>
         </span>
       </a>
-      <nav class="site-nav" aria-label="{{if eq .Lang "en"}}Pages{{else}}Страницы{{end}}">
+      <nav class="site-nav" id="site-menu" aria-label="{{if eq .Lang "en"}}Pages{{else}}Страницы{{end}}">
         <a href="/?lang={{.Lang}}" class="{{if eq .Path "/"}}is-active{{end}}">{{if eq .Lang "en"}}Home{{else}}Главная{{end}}</a>
         <a href="/about?lang={{.Lang}}" class="{{if eq .Path "/about"}}is-active{{end}}">{{if eq .Lang "en"}}About{{else}}О компании{{end}}</a>
         <a href="/media?lang={{.Lang}}" class="{{if eq .Path "/media"}}is-active{{end}}">{{if eq .Lang "en"}}Media Kit{{else}}Медиа-кит{{end}}</a>
@@ -29,10 +29,16 @@
         <a class="nav-cloud" href="https://cloud.kvantumsafe.tech/?lang={{.Lang}}" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}GPU/CPU Cloud Grid{{else}}Биржа GPU/CPU (Cloud){{end}}</a>
         <a class="nav-cloud" href="https://tasks.kvantumsafe.tech" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Data Exchange (Tasks){{else}}Биржа данных (Tasks){{end}}</a>
       </nav>
-      <nav class="lang-switch" aria-label="{{if eq .Lang "en"}}Language{{else}}Язык{{end}}">
-        <a href="{{.Path}}?lang=ru{{if .Domain}}&domain={{.Domain}}{{end}}" class="{{if eq .Lang "ru"}}is-active{{end}}" lang="ru" hreflang="ru">RU</a>
-        <a href="{{.Path}}?lang=en{{if .Domain}}&domain={{.Domain}}{{end}}" class="{{if eq .Lang "en"}}is-active{{end}}" lang="en" hreflang="en">EN</a>
-      </nav>
+      <div class="header-tools">
+        <nav class="lang-switch" aria-label="{{if eq .Lang "en"}}Language{{else}}Язык{{end}}">
+          <a href="{{.Path}}?lang=ru{{if .Domain}}&domain={{.Domain}}{{end}}" class="{{if eq .Lang "ru"}}is-active{{end}}" lang="ru" hreflang="ru">RU</a>
+          <a href="{{.Path}}?lang=en{{if .Domain}}&domain={{.Domain}}{{end}}" class="{{if eq .Lang "en"}}is-active{{end}}" lang="en" hreflang="en">EN</a>
+        </nav>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="sr-only">{{if eq .Lang "en"}}Menu{{else}}Меню{{end}}</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -73,6 +79,7 @@
       </div>
     </div>
   </footer>
+  <script src="/static/js/nav.js" defer></script>
 </body>
 </html>
 {{end}}

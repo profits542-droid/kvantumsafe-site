@@ -39,12 +39,36 @@
   </main>
 
   <footer class="site-footer">
-    <div class="shell footer-bar">
-      <p>© {{.Year}} Kvantum Safe. {{if eq .Lang "en"}}Built for the .tech community.{{else}}Сделано для сообщества .tech.{{end}}</p>
-      <nav class="footer-links" aria-label="{{if eq .Lang "en"}}Footer{{else}}Подвал{{end}}">
-        <a href="/media?lang={{.Lang}}" class="{{if eq .Path "/media"}}is-active{{end}}">{{if eq .Lang "en"}}Media Kit{{else}}Медиа-кит{{end}}</a>
-        <a href="/admin/login?lang={{.Lang}}">{{if eq .Lang "en"}}Staff sign-in{{else}}Служебный вход{{end}}</a>
+    <div class="shell">
+      <nav class="social-row" aria-label="{{if eq .Lang "en"}}Social networks{{else}}Социальные сети{{end}}">
+        <a class="social-link social-whatsapp" href="https://chat.whatsapp.com/BcYyLDpiUYC8YIA3Yq62bD" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.87c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.41-.14-.95-.31-1.63-.61-2.87-1.24-4.74-4.13-4.88-4.32-.14-.19-1.16-1.54-1.16-2.94s.73-2.09 1-2.37c.26-.28.57-.35.76-.35h.55c.17 0 .41-.07.64.49.24.58.82 2 .89 2.15.07.14.12.32.02.51-.1.19-.14.31-.28.48-.14.17-.3.37-.42.5-.14.14-.28.29-.12.56.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.7-.81.88-1.09.19-.28.37-.23.62-.14.26.09 1.63.77 1.91.91.28.14.46.21.53.33.07.12.07.68-.17 1.36z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <a class="social-link social-telegram" href="https://t.me/kvantumsafe_official" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.9 5.8c.2.7.1.9.8.9.5 0 .7-.2 1-.5l2.7-2.6 4.6 3.4c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.3-.5-1.9-1.4-1.5zM9.7 14.6l8.8-5.5c.4-.3.8-.1.5.2l-7.5 6.8-.3 3.2-1.5-4.7z"/></svg>
+          <span>Telegram</span>
+        </a>
+        <a class="social-link social-linkedin" href="https://www.linkedin.com/in/kvantumsafe/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.7 3.2a2.1 2.1 0 1 0 .1 4.2 2.1 2.1 0 0 0-.1-4.2zM3.1 9h3.3v12H3.1zm5.9 0h3.2v1.6h.1c.4-.8 1.5-1.7 3.2-1.7 3.4 0 4 2.2 4 5.2V21h-3.3v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21H9z"/></svg>
+          <span>LinkedIn</span>
+        </a>
+        <a class="social-link social-instagram" href="https://www.instagram.com/kvantumsafe_official/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm8 1.8H8A3.2 3.2 0 0 0 4.8 8v8A3.2 3.2 0 0 0 8 19.2h8A3.2 3.2 0 0 0 19.2 16V8A3.2 3.2 0 0 0 16 4.8zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.2 6.7a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg>
+          <span>Instagram</span>
+        </a>
+        <a class="social-link social-facebook" href="https://www.facebook.com/kvantumsafe.official/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 21v-7.1h2.4l.4-2.8h-2.8V9.3c0-.8.2-1.4 1.4-1.4H17V5.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2h-2.5v2.8H11.1V21z"/></svg>
+          <span>Facebook</span>
+        </a>
       </nav>
+      <div class="footer-bar">
+        <p>© {{.Year}} Kvantum Safe. {{if eq .Lang "en"}}Built for the .tech community.{{else}}Сделано для сообщества .tech.{{end}}</p>
+        <nav class="footer-links" aria-label="{{if eq .Lang "en"}}Footer{{else}}Подвал{{end}}">
+          <a href="/media?lang={{.Lang}}" class="{{if eq .Path "/media"}}is-active{{end}}">{{if eq .Lang "en"}}Media Kit{{else}}Медиа-кит{{end}}</a>
+          <a href="/admin/login?lang={{.Lang}}">{{if eq .Lang "en"}}Staff sign-in{{else}}Служебный вход{{end}}</a>
+        </nav>
+      </div>
     </div>
   </footer>
 </body>

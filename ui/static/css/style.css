@@ -277,8 +277,59 @@ tr:last-child td { border-bottom: 0; }
 .badge-ok { color: #052e16; background: #86efac; }
 .hint a { color: var(--cyan); }
 
-.site-footer { border-top: 1px solid var(--line); }
+.site-footer { border-top: 1px solid var(--line); padding-bottom: 8px; }
 .footer-bar a { color: var(--muted); }
+.social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 0 2px;
+}
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid rgba(224, 182, 90, 0.4);
+  border-radius: 999px;
+  background: #0d1b2a;
+  color: #e7eef8;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.social-link svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+.social-link:focus-visible {
+  outline: 2px solid #e0b65a;
+  outline-offset: 2px;
+}
+.social-whatsapp:hover,
+.social-whatsapp:focus-visible { color: #25d366; border-color: #25d366; }
+.social-telegram:hover,
+.social-telegram:focus-visible { color: #2aabee; border-color: #2aabee; }
+.social-linkedin:hover,
+.social-linkedin:focus-visible { color: #0a66c2; border-color: #0a66c2; }
+.social-instagram:hover,
+.social-instagram:focus-visible {
+  color: #f7f3ea;
+  border-color: transparent;
+  background:
+    linear-gradient(#122033, #122033) padding-box,
+    linear-gradient(135deg, #f9ce34, #ee2a7b 55%, #6228d7) border-box;
+}
+.social-instagram:hover svg,
+.social-instagram:focus-visible svg { color: #ee2a7b; }
+.social-facebook:hover,
+.social-facebook:focus-visible { color: #1877f2; border-color: #1877f2; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .footer-links a { text-decoration: none; }
 .footer-links a.is-active { color: #e0b65a; }
@@ -580,6 +631,15 @@ button.mail-open:hover { background: rgba(224, 182, 90, 0.12); }
   .site-nav a { font-size: 0.82rem; line-height: 1.2; }
   .site-nav a.nav-cloud { padding: 6px 10px; }
   .footer-bar p { margin: 0; }
+  .social-row { padding-top: 14px; }
   .doc-actions { gap: 8px; }
   .doc-link { flex: 1 1 auto; text-align: center; }
+}
+
+@media (max-width: 480px) {
+  .social-link {
+    flex: 1 1 calc(50% - 10px);
+    max-width: calc(50% - 5px);
+    justify-content: center;
+  }
 }

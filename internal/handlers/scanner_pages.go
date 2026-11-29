@@ -26,7 +26,7 @@ func (a *App) ScannerHome(w http.ResponseWriter, r *http.Request) {
 		data.Domain = strings.TrimSpace(r.URL.Query().Get("domain"))
 	}
 	if data.Domain == "" {
-		data.Domain = "bakai.kg"
+		data.Domain = "example-bank.kg"
 	}
 	a.render(w, "scanner", data)
 }
@@ -93,7 +93,7 @@ func (a *App) scanOrHome(w http.ResponseWriter, r *http.Request) (viewData, bool
 	lang := requestLang(r)
 	raw := strings.TrimSpace(r.URL.Query().Get("domain"))
 	if raw == "" {
-		raw = "bakai.kg"
+		raw = "example-bank.kg"
 	}
 	domain, ok := normalizeDomain(raw)
 	data := a.baseView(r)

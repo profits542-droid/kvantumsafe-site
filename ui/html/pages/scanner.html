@@ -14,14 +14,31 @@
     <form class="intake" method="get" action="/scanner/report">
       <label for="domain">{{if eq .Lang "en"}}Domain{{else}}Домен{{end}}</label>
       <div class="intake-row">
-        <input id="domain" name="domain" type="text" value="{{.Domain}}" placeholder="example.com" maxlength="253" required>
+        <input id="domain" name="domain" type="text" value="{{.Domain}}" placeholder="example-bank.kg" maxlength="253" required>
         <button type="submit">{{if eq .Lang "en"}}Scan{{else}}Сканировать{{end}}</button>
       </div>
       <input type="hidden" name="lang" value="{{.Lang}}">
       {{if eq .ErrorCode "invalid_domain"}}
-      <p class="form-error" role="alert">{{if eq .Lang "en"}}Enter a public domain, for example bakai.kg.{{else}}Укажите публичный домен, например bakai.kg.{{end}}</p>
+      <p class="form-error" role="alert">{{if eq .Lang "en"}}Enter a public domain, for example example-bank.kg.{{else}}Укажите публичный домен, например example-bank.kg.{{end}}</p>
       {{end}}
     </form>
+    <div class="triad triad-3">
+      <article class="triad-card">
+        <p class="module">SSL/TLS</p>
+        <h3>{{if eq .Lang "en"}}Certificate and chain{{else}}Сертификат и цепочка{{end}}</h3>
+        <p>{{if eq .Lang "en"}}Certificate lifetime and the SSL/TLS chain, so a certificate does not expire without warning and take services down.{{else}}Срок действия и цепочка SSL/TLS-сертификатов: защита от внезапного истечения сертификата и падения сервисов.{{end}}</p>
+      </article>
+      <article class="triad-card">
+        <p class="module">TLS 1.2 / 1.3</p>
+        <h3>{{if eq .Lang "en"}}Protocol and ciphers{{else}}Протокол и шифры{{end}}</h3>
+        <p>{{if eq .Lang "en"}}Protocol version and cipher suites, checked against the TLS 1.2 / 1.3 security standards.{{else}}Версия протокола и шифры: проверка соответствия стандартам безопасности TLS 1.2 / 1.3.{{end}}</p>
+      </article>
+      <article class="triad-card">
+        <p class="module">HTTP</p>
+        <h3>{{if eq .Lang "en"}}Security headers{{else}}Заголовки безопасности{{end}}</h3>
+        <p>{{if eq .Lang "en"}}Public security headers: a passive audit with no load on the server and no interference with the site.{{else}}Публичные заголовки безопасности: пассивный аудит без нагрузки на сервер и вмешательства в работу сайта.{{end}}</p>
+      </article>
+    </div>
     <p class="hint">
       <a href="/scanner/download?lang={{.Lang}}">{{if eq .Lang "en"}}Company modules{{else}}Модули ОсОО «Квантум Сейф»{{end}}</a>
       · <a href="/scanner/billing?lang={{.Lang}}">{{if eq .Lang "en"}}Plans{{else}}Тарифы{{end}}</a>

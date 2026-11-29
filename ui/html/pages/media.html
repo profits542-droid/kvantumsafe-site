@@ -46,11 +46,13 @@
 
   <section class="mandate" aria-labelledby="brand-title">
     <h2 id="brand-title">{{if eq .Lang "en"}}Brand Assets{{else}}Логотипы и фирменный стиль{{end}}</h2>
+    <img class="official-preview" src="/static/media/official-logo.png" width="96" height="96" alt="{{if eq .Lang "en"}}Official Kvantum Safe logo{{else}}Официальный логотип Kvantum Safe{{end}}">
     <div class="brand-colors">
       <span class="brand-swatch"><i style="background:#0B1324"></i>#0B1324</span>
       <span class="brand-swatch"><i style="background:#EAB308"></i>#EAB308</span>
     </div>
     <div class="doc-actions">
+      <a class="doc-link" href="/static/media/official-logo.png" download="kvantum-safe-official-logo.png">{{if eq .Lang "en"}}Download the official logo (PNG){{else}}Скачать официальный логотип (PNG){{end}}</a>
       <a class="doc-link" href="/static/media/logo-on-dark.svg" download="kvantum-safe-logo-dark.svg">{{if eq .Lang "en"}}Download SVG (dark background){{else}}Скачать SVG (тёмный фон){{end}}</a>
       <a class="doc-link" href="/static/media/logo-on-dark.png" download="kvantum-safe-logo-dark.png">{{if eq .Lang "en"}}Download PNG (dark background){{else}}Скачать PNG (тёмный фон){{end}}</a>
       <a class="doc-link" href="/static/media/logo-on-light.svg" download="kvantum-safe-logo-light.svg">{{if eq .Lang "en"}}Download SVG (light background){{else}}Скачать SVG (светлый фон){{end}}</a>

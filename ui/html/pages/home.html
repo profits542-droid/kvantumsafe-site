@@ -155,7 +155,13 @@
   </section>
 
   <section class="mandate" aria-labelledby="legal-title">
-    <h2 id="legal-title">{{index .Text "legal_title"}}</h2>
+    <div class="legal-brand">
+      <img class="legal-logo" src="/static/media/official-logo.png" width="84" height="84" alt="{{if eq .Lang "en"}}Kvantum Safe LLC{{else}}ОсОО «Квантум Сейф»{{end}}">
+      <div>
+        <h2 id="legal-title">{{if eq .Lang "en"}}Kvantum Safe LLC{{else}}ОсОО «Квантум Сейф»{{end}}</h2>
+        <p class="hint">{{index .Text "legal_title"}}</p>
+      </div>
+    </div>
     <p>{{index .Text "legal_company"}}</p>
     <p>{{if eq .Lang "en"}}Right holder: Kvantum Safe LLC. Author: Nurlan Sarybaev. Registered program: KvantumSafe Pro Framework SDK, Certificate No. 1259 dated Nov 9, 2026, Application No. 20260165.6.{{else}}Правообладатель — ОсОО «Квантум Сейф» (Kvantum Safe LLC). Автор — Сарыбаев Нурлан Абдылдаевич (Nurlan Sarybaev). Программа для ЭВМ: KvantumSafe Pro Framework SDK, Свидетельство № 1259 от 09.11.2026 г., заявка № 20260165.6.{{end}}</p>
     <div class="doc-actions">

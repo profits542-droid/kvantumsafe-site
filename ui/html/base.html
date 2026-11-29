@@ -6,13 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{template "title" .}} — Kvantum Safe</title>
   <meta name="description" content="{{if eq .Lang "en"}}Kvantum Safe helps the .tech community review the public domains of banks.{{else}}Kvantum Safe помогает сообществу .tech проверять публичные домены банков.{{end}}">
+  <link rel="icon" href="/static/media/official-logo.png" type="image/png">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-bar">
       <a class="brand" href="/?lang={{.Lang}}">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img class="brand-mark" src="/static/media/official-logo.png" width="38" height="38" alt="">
         <span>
           <span class="brand-name">Kvantum Safe</span>
           <span class="brand-tag">{{if eq .Lang "en"}}Digital trust{{else}}Цифровое доверие{{end}}</span>

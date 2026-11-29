@@ -60,14 +60,11 @@ a { color: inherit; }
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background:
-    linear-gradient(160deg, var(--cyan), transparent 55%),
-    linear-gradient(180deg, #16325a, #0b1c33);
-  border: 1px solid var(--line);
-  box-shadow: inset 0 0 0 4px rgba(7, 17, 28, 0.45);
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 
 .brand-name {
@@ -353,6 +350,19 @@ tr:last-child td { border-bottom: 0; }
   object-fit: contain;
   background: #070d19;
 }
+.legal-brand { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.legal-logo { width: 84px; height: 84px; flex: 0 0 84px; object-fit: cover; border-radius: 12px; }
+.legal-brand h2 { margin: 0 0 4px; }
+.official-preview {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 14px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 182, 90, 0.28);
+  background: #0d1b2a;
+}
 .brand-colors { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 4px; }
 .brand-swatch {
   display: inline-flex;
@@ -396,6 +406,14 @@ tr:last-child td { border-bottom: 0; }
   text-transform: uppercase;
   color: #e0b65a;
 }
+.pro .legal-brand h2 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: #f4f7fb;
+}
+.legal-brand > div { min-width: 0; }
 .pro h3 { margin: 0 0 10px; font-size: 1.2rem; letter-spacing: -0.02em; }
 .intake {
   padding: 22px;

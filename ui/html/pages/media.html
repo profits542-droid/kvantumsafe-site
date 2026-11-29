@@ -21,6 +21,18 @@
     </div>
   </section>
 
+  <section class="mandate" aria-labelledby="podcast-title">
+    <h2 id="podcast-title">{{if eq .Lang "en"}}Ecosystem audio overview (Podcast){{else}}Аудио-обзор экосистемы (Подкаст){{end}}</h2>
+    <div class="media-player podcast-player">
+      <audio controls preload="metadata" src="/static/media/podcast_{{.Lang}}.m4a">
+        <a href="/static/media/podcast_{{.Lang}}.m4a">{{if eq .Lang "en"}}Download the audio file{{else}}Скачать аудиофайл{{end}}</a>
+      </audio>
+    </div>
+    <div class="doc-actions">
+      <a class="doc-link" href="/static/media/podcast_{{.Lang}}.m4a" download="podcast_{{.Lang}}.m4a">{{if eq .Lang "en"}}Download the audio file{{else}}Скачать аудиофайл{{end}}</a>
+    </div>
+  </section>
+
   <section class="pro-block" aria-labelledby="arch-title">
     <h2 id="arch-title">{{if eq .Lang "en"}}Ecosystem Architecture{{else}}Инфографика экосистемы{{end}}</h2>
     <img class="media-shot" src="/static/media/infographic_{{.Lang}}.png" alt="{{if eq .Lang "en"}}Kvantum Safe ecosystem architecture{{else}}Архитектура экосистемы Kvantum Safe{{end}}" width="1600" height="900">

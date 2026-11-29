@@ -149,6 +149,9 @@ func (s *statusRecorder) Unwrap() http.ResponseWriter {
 func staticHandler(dir string) http.Handler {
 	files := http.StripPrefix("/static/", http.FileServer(http.Dir(dir)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(strings.ToLower(r.URL.Path), ".m4a") {
+			w.Header().Set("Content-Type", "audio/mp4")
+		}
 		if strings.HasPrefix(r.URL.Path, "/static/media/") {
 			rc := http.NewResponseController(w)
 			if err := rc.SetWriteDeadline(time.Time{}); err != nil {

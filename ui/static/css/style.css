@@ -415,8 +415,19 @@ tr:last-child td { border-bottom: 0; }
 }
 .studio select { padding: 12px; }
 .studio .code-out { padding: 16px; overflow: auto; white-space: pre-wrap; }
-.builder { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-@media (max-width: 800px) { .builder { grid-template-columns: 1fr; } }
+.builder { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; align-items: stretch; }
+.builder .engine-pick {
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  background: #1b263b;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.builder .engine-pick.is-selected,
+.builder .engine-pick[aria-pressed="true"] { border-color: #e0b65a; }
+@media (max-width: 768px) { .builder { grid-template-columns: 1fr; } }
 .triad-card:hover, .triad-card:focus {
   border-color: #e0b65a;
   transform: translateY(-3px);

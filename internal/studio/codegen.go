@@ -10,7 +10,7 @@ func Generate(mode, model string) (string, error) {
 	case "ollama":
 		return ollamaSource(), nil
 	case "xai":
-		if model != "grok-3" && model != "grok-beta" {
+		if model != "grok-3" && model != "grok-3-mini" && model != "grok-beta" {
 			return "", fmt.Errorf("unknown model")
 		}
 		return xaiSource(model), nil

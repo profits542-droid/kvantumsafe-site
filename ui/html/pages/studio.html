@@ -48,21 +48,22 @@
         </tbody>
       </table>
     </div>
+    <p class="hint">{{if eq .Lang "en"}}Exports anonymized scenario pairs as JSONL for model fine-tuning (Fine-Tuning / RLHF) or for review in Kvantum Tasks.{{else}}Выгружает обезличенные пары сценариев в формате JSONL для дообучения моделей (Fine-Tuning / RLHF) или отправки на проверку в Kvantum Tasks.{{end}}</p>
   </section>
 
   <section class="pro-block" aria-labelledby="builder-title">
     <h2 id="builder-title">{{if eq .Lang "en"}}Block builder{{else}}Визуальный конструктор блоков{{end}}</h2>
     <div class="builder">
-      <article class="triad-card">
+      <button type="button" class="triad-card engine-pick" data-engine="ollama" aria-pressed="{{if ne .Engine "xai"}}true{{else}}false{{end}}">
         <p class="module">{{if eq .Lang "en"}}Local{{else}}Локально{{end}}</p>
         <h3>{{if eq .Lang "en"}}Local model{{else}}Локальная модель{{end}}</h3>
         <p>{{if eq .Lang "en"}}Stays on this machine. Nothing is sent outside.{{else}}Остаётся на этом компьютере. Наружу ничего не уходит.{{end}}</p>
-      </article>
-      <article class="triad-card is-flagship">
+      </button>
+      <button type="button" class="triad-card engine-pick" data-engine="xai" aria-pressed="{{if eq .Engine "xai"}}true{{else}}false{{end}}">
         <p class="module">xAI</p>
         <h3>{{if eq .Lang "en"}}xAI Grok connector{{else}}Коннектор xAI Grok{{end}}</h3>
         <p>{{if eq .Lang "en"}}External gateway. Client data is masked before the request.{{else}}Внешний шлюз. Данные клиента маскируются до запроса.{{end}}</p>
-      </article>
+      </button>
     </div>
     <form class="cms-card" method="post" action="/studio/codegen?lang={{.Lang}}">
       <label for="engine">{{if eq .Lang "en"}}Engine{{else}}Движок{{end}}</label>
@@ -72,11 +73,19 @@
       </select>
       <label for="model">{{if eq .Lang "en"}}Model{{else}}Модель{{end}}</label>
       <select id="model" name="model">
+        {{if eq .Engine "xai"}}
         <option value="grok-3" {{if eq .Model "grok-3"}}selected{{end}}>grok-3</option>
-        <option value="grok-beta" {{if eq .Model "grok-beta"}}selected{{end}}>grok-beta</option>
+        <option value="grok-3-mini" {{if eq .Model "grok-3-mini"}}selected{{end}}>grok-3-mini</option>
+        {{else}}
+        <option value="qwen-2.5-72b-instruct" {{if eq .Model "qwen-2.5-72b-instruct"}}selected{{end}}>qwen-2.5-72b-instruct</option>
+        <option value="llama-3.3-70b" {{if eq .Model "llama-3.3-70b"}}selected{{end}}>llama-3.3-70b</option>
+        <option value="deepseek-r1-32b" {{if eq .Model "deepseek-r1-32b"}}selected{{end}}>deepseek-r1-32b</option>
+        {{end}}
       </select>
-      <label for="api_key">{{if eq .Lang "en"}}xAI API key{{else}}Ключ доступа xAI{{end}}</label>
-      <input id="api_key" name="api_key" type="password" autocomplete="off" placeholder="{{if eq .Lang "en"}}API key{{else}}Ключ доступа{{end}}">
+      <div id="xai-key" {{if ne .Engine "xai"}}hidden{{end}}>
+        <label for="api_key">{{if eq .Lang "en"}}xAI API key{{else}}Ключ доступа xAI{{end}}</label>
+        <input id="api_key" name="api_key" type="password" autocomplete="off" placeholder="{{if eq .Lang "en"}}API key{{else}}Ключ доступа{{end}}" {{if ne .Engine "xai"}}disabled{{end}}>
+      </div>
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <button type="submit">{{if eq .Lang "en"}}Generate Go code{{else}}Собрать код на Go{{end}}</button>
     </form>
@@ -86,6 +95,7 @@
     {{if .Generated}}
     <pre class="code-out">{{.Generated}}</pre>
     {{end}}
+    <script src="/static/js/studio.js" defer></script>
   </section>
 </div>
 {{end}}

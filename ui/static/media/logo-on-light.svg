@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" role="img" aria-label="Kvantum Safe">
+  <rect x="24" y="32" width="96" height="96" rx="20" fill="#0B1324"/>
+  <rect x="46" y="54" width="52" height="52" rx="10" fill="#EAB308"/>
+  <text x="144" y="86" fill="#0B1324" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="42" font-weight="700">Kvantum Safe</text>
+  <text x="146" y="116" fill="#3D4A63" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18">Digital trust</text>
+</svg>

@@ -343,9 +343,31 @@ tr:last-child td { border-bottom: 0; }
   overflow: hidden;
   border-radius: 12px;
   border: 1px solid rgba(224, 182, 90, 0.28);
-  background: #0a0f1d;
+  background: #070d19;
 }
-.media-player video { display: block; max-width: 100%; height: auto; background: #0a0f1d; }
+.media-player video {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  height: auto;
+  object-fit: contain;
+  background: #070d19;
+}
+.brand-colors { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 4px; }
+.brand-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d5e2f0;
+  font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  font-size: 0.86rem;
+}
+.brand-swatch i {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(224, 182, 90, 0.45);
+}
 .media-shot {
   display: block;
   width: 100%;

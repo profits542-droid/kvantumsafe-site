@@ -12,7 +12,7 @@
     <h2 id="pitch-title">{{if eq .Lang "en"}}Video Pitch{{else}}Видеообзор экосистемы{{end}}</h2>
     <p class="hint">{{if eq .Pitch "en"}}{{if eq .Lang "en"}}English version{{else}}Английская версия ролика{{end}}{{else}}{{if eq .Lang "en"}}Russian version{{else}}Русская версия ролика{{end}}{{end}}</p>
     <div class="media-player">
-      <video controls playsinline preload="metadata" style="width:100%; border-radius:12px;" src="/static/media/pitch_{{.Pitch}}.mp4">
+      <video controls playsinline preload="metadata" poster="/static/media/poster.png" style="width:100%; max-height:480px; object-fit:contain; background:#070d19; border-radius:12px;" src="/static/media/pitch_{{.Pitch}}.mp4">
         <a href="/static/media/pitch_{{.Pitch}}.mp4">{{if eq .Lang "en"}}Download the video pitch{{else}}Скачать видеообзор{{end}}</a>
       </video>
     </div>
@@ -41,6 +41,20 @@
       {{end}}
       <a class="doc-link" href="/docs/patent_1259.pdf" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Computer-program certificate No. 1259{{else}}Свидетельство на программу для ЭВМ № 1259{{end}}</a>
       <a class="doc-link" href="/docs/patent_1259.pdf?download=1">{{if eq .Lang "en"}}Download certificate PDF{{else}}Скачать свидетельство PDF{{end}}</a>
+    </div>
+  </section>
+
+  <section class="mandate" aria-labelledby="brand-title">
+    <h2 id="brand-title">{{if eq .Lang "en"}}Brand Assets{{else}}Логотипы и фирменный стиль{{end}}</h2>
+    <div class="brand-colors">
+      <span class="brand-swatch"><i style="background:#0B1324"></i>#0B1324</span>
+      <span class="brand-swatch"><i style="background:#EAB308"></i>#EAB308</span>
+    </div>
+    <div class="doc-actions">
+      <a class="doc-link" href="/static/media/logo-on-dark.svg" download="kvantum-safe-logo-dark.svg">{{if eq .Lang "en"}}Download SVG (dark background){{else}}Скачать SVG (тёмный фон){{end}}</a>
+      <a class="doc-link" href="/static/media/logo-on-dark.png" download="kvantum-safe-logo-dark.png">{{if eq .Lang "en"}}Download PNG (dark background){{else}}Скачать PNG (тёмный фон){{end}}</a>
+      <a class="doc-link" href="/static/media/logo-on-light.svg" download="kvantum-safe-logo-light.svg">{{if eq .Lang "en"}}Download SVG (light background){{else}}Скачать SVG (светлый фон){{end}}</a>
+      <a class="doc-link" href="/static/media/logo-on-light.png" download="kvantum-safe-logo-light.png">{{if eq .Lang "en"}}Download PNG (light background){{else}}Скачать PNG (светлый фон){{end}}</a>
     </div>
   </section>
 </div>

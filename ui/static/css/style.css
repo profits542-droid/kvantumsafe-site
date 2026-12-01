@@ -556,6 +556,7 @@ tr:last-child td { border-bottom: 0; }
   background: transparent;
   border: 1px solid rgba(224, 182, 90, 0.7);
 }
+.triad-card .cta { width: 100%; margin-top: 14px; }
 .triad-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
 .ecosystem-grid.triad { grid-template-columns: repeat(2, 1fr); }
 .intake select {

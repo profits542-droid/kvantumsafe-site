@@ -89,6 +89,56 @@ func TestMediaTemplate(t *testing.T) {
 	}
 }
 
+func TestStudioIndustryModules(t *testing.T) {
+	set, err := template.ParseFiles(
+		repoFile(t, "ui", "html", "base.html"),
+		repoFile(t, "ui", "html", "pages", "studio.html"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := struct {
+		Lang, Path, Domain, ExportName, CSRF, Generated, Engine, Model, StudioNotice string
+		Year                                                                         int
+		Protocols                                                                    []struct{ Category, RiskLevel, AttackScenario string }
+	}{Lang: "ru", Path: "/studio", Year: 2026, Engine: "ollama", Model: "qwen-2.5-72b-instruct"}
+
+	var buf bytes.Buffer
+	if err := set.ExecuteTemplate(&buf, "base", page); err != nil {
+		t.Fatal(err)
+	}
+	html := buf.String()
+	for _, want := range []string{
+		"Антифрод-сканер чеков и квитанций (P2P / QR)",
+		"Комплаенс-фильтр переводов (НБКР КР)",
+		"Запросить демо в Telegram",
+		`href="https://t.me/kvantumsafe_official"`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("studio page missing %s", want)
+		}
+	}
+	if strings.Contains(html, `href="#"`) || strings.Contains(html, "В разработке") {
+		t.Fatal("studio page still has a stub link")
+	}
+
+	page.Lang = "en"
+	buf.Reset()
+	if err := set.ExecuteTemplate(&buf, "base", page); err != nil {
+		t.Fatal(err)
+	}
+	html = buf.String()
+	for _, want := range []string{
+		"Anti-fraud scanner for receipts and payment slips (P2P / QR)",
+		"Transfer compliance filter (NBKR)",
+		"Request a demo on Telegram",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("english studio page missing %s", want)
+		}
+	}
+}
+
 func TestStaticMediaRange(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "media"), 0o755); err != nil {

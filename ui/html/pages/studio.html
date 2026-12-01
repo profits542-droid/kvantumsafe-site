@@ -13,6 +13,14 @@
     {{end}}
   </section>
 
+  <section class="pro-block" aria-labelledby="modules-title">
+    <h2 id="modules-title">{{if eq .Lang "en"}}Ready industry modules{{else}}Готовые отраслевые модули{{end}}</h2>
+    <p class="lede tight">{{if eq .Lang "en"}}Two finished modules for banks, microfinance organizations, and fintech. A demo opens in Telegram.{{else}}Два готовых модуля для банков, МФО и финтеха. Демо открывается в Telegram.{{end}}</p>
+    <div class="triad">
+      {{template "industry-module-cards" .}}
+    </div>
+  </section>
+
   <section class="pro-block" aria-labelledby="archive-title">
     <div class="desk-head">
       <h2 id="archive-title">{{if eq .Lang "en"}}Protocol archive{{else}}Архив протоколов{{end}}</h2>

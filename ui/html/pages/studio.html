@@ -15,7 +15,7 @@
 
   <section class="pro-block" aria-labelledby="modules-title">
     <h2 id="modules-title">{{if eq .Lang "en"}}Ready industry modules{{else}}Готовые отраслевые модули{{end}}</h2>
-    <p class="lede tight">{{if eq .Lang "en"}}Two finished modules for banks, microfinance organizations, and fintech. A demo opens in Telegram.{{else}}Два готовых модуля для банков, МФО и финтеха. Демо открывается в Telegram.{{end}}</p>
+    <p class="lede tight">{{if eq .Lang "en"}}Three finished modules for banks, microfinance organizations, fintech, and exporters. A demo opens in Telegram.{{else}}Три готовых модуля для банков, МФО, финтеха и экспортёров. Демо открывается в Telegram.{{end}}</p>
     <div class="triad">
       {{template "industry-module-cards" .}}
     </div>
@@ -101,6 +101,7 @@
     <p class="hint">{{if eq .Lang "en"}}The key was not saved and was not written into the code. Put it in the XAI_API_KEY environment variable.{{else}}Ключ не сохранён и не записан в код. Положите его в переменную окружения XAI_API_KEY.{{end}}</p>
     {{end}}
     {{if .Generated}}
+    <p class="hint">{{if eq .Lang "en"}}This ready‑to‑use Go module automatically masks full names, taxpayer IDs, passport numbers, phones, and account numbers before sending the request to the neural network.{{else}}Этот готовый Go‑модуль автоматически маскирует ФИО, ИНН, паспорта, телефоны и номера счетов перед отправкой запроса в нейросеть.{{end}}</p>
     <pre class="code-out">{{.Generated}}</pre>
     {{end}}
     <script src="/static/js/studio.js" defer></script>

@@ -30,8 +30,14 @@ func TestGeneratedGoBuilds(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("go is not on PATH")
 	}
-	for _, mode := range []string{"ollama", "xai"} {
-		code, err := Generate(mode, "grok-3")
+	for _, tc := range []struct {
+		mode  string
+		model string
+	}{
+		{mode: "ollama", model: "qwen-2.5-72b-instruct"},
+		{mode: "xai", model: "grok-3"},
+	} {
+		code, err := Generate(tc.mode, tc.model)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -49,7 +55,7 @@ func TestGeneratedGoBuilds(t *testing.T) {
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
 		if err != nil {
-			t.Fatalf("%s: %v\n%s", mode, err, out)
+			t.Fatalf("%s: %v\n%s", tc.mode, err, out)
 		}
 	}
 }

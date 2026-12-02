@@ -111,7 +111,9 @@ func TestStudioIndustryModules(t *testing.T) {
 	for _, want := range []string{
 		"Антифрод-сканер чеков и квитанций (P2P / QR)",
 		"Комплаенс-фильтр переводов (НБКР КР)",
-		"Запросить демо в Telegram",
+		"ИИ-оркестратор и контроль экспортной выручки (CEO & Export Guard)",
+		"Тестировать в Telegram",
+		"Открыть демо в Telegram",
 		`href="https://t.me/kvantumsafe_official"`,
 	} {
 		if !strings.Contains(html, want) {
@@ -131,7 +133,9 @@ func TestStudioIndustryModules(t *testing.T) {
 	for _, want := range []string{
 		"Anti-fraud scanner for receipts and payment slips (P2P / QR)",
 		"Transfer compliance filter (NBKR)",
-		"Request a demo on Telegram",
+		"AI Orchestrator and export revenue control (CEO & Export Guard)",
+		"Test in Telegram",
+		"Open demo in Telegram",
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("english studio page missing %s", want)

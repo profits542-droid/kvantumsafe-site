@@ -8,7 +8,10 @@ import (
 func Generate(mode, model string) (string, error) {
 	switch mode {
 	case "ollama":
-		return ollamaSource(), nil
+		if model != "qwen-2.5-72b-instruct" && model != "llama-3.3-70b" && model != "deepseek-r1-32b" {
+			return "", fmt.Errorf("unknown model")
+		}
+		return ollamaSource(model), nil
 	case "xai":
 		if model != "grok-3" && model != "grok-3-mini" && model != "grok-beta" {
 			return "", fmt.Errorf("unknown model")
@@ -19,8 +22,8 @@ func Generate(mode, model string) (string, error) {
 	}
 }
 
-func ollamaSource() string {
-	return `package main
+func ollamaSource(model string) string {
+	return fmt.Sprintf(`package main
 
 import (
 	"bytes"
@@ -46,7 +49,7 @@ func main() {
 
 func askLocal(prompt string) (string, error) {
 	payload, _ := json.Marshal(map[string]any{
-		"model": "llama3.2",
+		"model": %q,
 		"messages": []map[string]string{{"role": "user", "content": prompt}},
 		"stream": false,
 	})
@@ -64,7 +67,7 @@ func askLocal(prompt string) (string, error) {
 	return string(body), err
 }
 
-` + maskFunc()
+`, model) + maskFunc()
 }
 
 func xaiSource(model string) string {

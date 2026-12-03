@@ -7,8 +7,34 @@
     <h1>{{index .Text "hero_title"}}</h1>
     <p class="lede">{{index .Text "hero_lead"}}</p>
     <div class="hero-actions">
-      <a class="cta" href="https://cloud.kvantumsafe.tech/?lang={{.Lang}}" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Rent GPU / CPU (Cloud){{else}}Арендовать GPU / CPU (Cloud){{end}}</a>
-      <a class="cta cta-line" href="#order">{{if eq .Lang "en"}}Order a turnkey AI agent{{else}}Заказать ИИ-агента под ключ{{end}}</a>
+      <a class="cta" href="#order">{{if eq .Lang "en"}}Request Free Pilot Sample (30 Custom Clips){{else}}Заказать бесплатный тестовый набор (30 видео и голосов){{end}}</a>
+      <a class="cta cta-line" href="https://tasks.kvantumsafe.tech" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Launch Custom Scenario ->{{else}}Создать свой сценарий задания ->{{end}}</a>
+    </div>
+  </section>
+
+  <section class="pro-block">
+    <h2>{{if eq .Lang "en"}}Key Advantages{{else}}Преимущества компании{{end}}</h2>
+    <div class="triad">
+      <article class="triad-card">
+        <h3>{{index .Text "benefit_1_title"}}</h3>
+        <p>{{index .Text "benefit_1_text"}}</p>
+      </article>
+      <article class="triad-card">
+        <h3>{{index .Text "benefit_2_title"}}</h3>
+        <p>{{index .Text "benefit_2_text"}}</p>
+      </article>
+      <article class="triad-card">
+        <h3>{{index .Text "benefit_3_title"}}</h3>
+        <p>{{index .Text "benefit_3_text"}}</p>
+      </article>
+      <article class="triad-card">
+        <h3>{{index .Text "benefit_4_title"}}</h3>
+        <p>{{index .Text "benefit_4_text"}}</p>
+      </article>
+      <article class="triad-card">
+        <h3>{{index .Text "benefit_5_title"}}</h3>
+        <p>{{index .Text "benefit_5_text"}}</p>
+      </article>
     </div>
   </section>
 
@@ -118,34 +144,34 @@
   </section>
 
   <section class="pro-block" id="order" aria-labelledby="order-title">
-    <h2 id="order-title">{{if eq .Lang "en"}}Request a deployment or a rental{{else}}Оставить заявку на внедрение или аренду{{end}}</h2>
+    <h2 id="order-title">{{if eq .Lang "en"}}Order a pilot or request capacity{{else}}Заказать тестовый набор или аренду{{end}}</h2>
     {{if .Sent}}
     <p class="form-ok" role="status">{{if eq .Lang "en"}}Request received. We will reply to the contact you left.{{else}}Заявка принята. Ответим на указанный контакт.{{end}}</p>
     {{end}}
     <form class="intake" id="order-form" method="post" action="/order?lang={{.Lang}}">
-      <label for="direction">{{if eq .Lang "en"}}Direction{{else}}Направление{{end}}</label>
-      <select id="direction" required>
+      <label for="direction">{{if eq .Lang "en"}}Request type{{else}}Тип заявки{{end}}</label>
+      <select id="direction" name="direction" required>
         {{if eq .Lang "en"}}
-        <option value="agent">AI agent development and Red-Team audit</option>
-        <option value="tasks">Dataset collection and RLHF labeling (Tasks)</option>
-        <option value="cloud">GPU / CPU capacity rental (Cloud)</option>
-        <option value="gateway">Bank gateway and compliance</option>
+        <option value="pilot">Free Pilot Sample (30 clips)</option>
+        <option value="tasks">Bulk Dataset / Custom Scenarios</option>
+        <option value="agent">AI agent development</option>
+        <option value="cloud">GPU / CPU capacity rental</option>
         {{else}}
-        <option value="agent">Разработка ИИ-агента и Red-Team аудит</option>
-        <option value="tasks">Сбор и RLHF-разметка датасетов (Tasks)</option>
-        <option value="cloud">Аренда GPU / CPU мощностей (Cloud)</option>
-        <option value="gateway">Банковский шлюз и комплаенс</option>
+        <option value="pilot">Бесплатный тестовый набор (30 видео)</option>
+        <option value="tasks">Оптовый заказ / Свои сценарии</option>
+        <option value="agent">Разработка ИИ-агентов</option>
+        <option value="cloud">Аренда GPU / CPU мощностей</option>
         {{end}}
       </select>
-      <label for="company">{{if eq .Lang "en"}}Organization{{else}}Организация{{end}}</label>
-      <input id="company" name="company" type="text" required maxlength="120" autocomplete="organization">
-      <label for="contact">{{if eq .Lang "en"}}Email or phone{{else}}Почта или телефон{{end}}</label>
+      <label for="company">{{if eq .Lang "en"}}Organization / Name{{else}}Организация / Имя{{end}}</label>
+      <input id="company" name="company" type="text" required maxlength="120" placeholder="Email / Telegram" autocomplete="organization">
+      <label for="contact">{{if eq .Lang "en"}}Email or Telegram{{else}}Email или Telegram{{end}}</label>
       <input id="contact" name="contact" type="text" required maxlength="160" autocomplete="email">
-      <label for="task">{{if eq .Lang "en"}}What the agent should do{{else}}Какую задачу должен закрывать агент{{end}}</label>
+      <label for="task">{{if eq .Lang "en"}}Data type or custom scenario requirements{{else}}Тип данных, свой сценарий или пожелания к эмоциям{{end}}</label>
       <textarea id="task" name="task" required maxlength="2000" rows="5"></textarea>
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       {{if eq .ErrorCode "invalid_order"}}
-      <p class="form-error" role="alert">{{if eq .Lang "en"}}Check the organization, contact, and a short description of the task.{{else}}Проверьте организацию, контакт и краткое описание задачи.{{end}}</p>
+      <p class="form-error" role="alert">{{if eq .Lang "en"}}Check the contact and details.{{else}}Проверьте контактные данные и детали заказа.{{end}}</p>
       {{end}}
       <div class="order-actions">
         <button type="submit">{{if eq .Lang "en"}}Send request{{else}}Отправить заявку{{end}}</button>

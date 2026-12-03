@@ -189,6 +189,16 @@ func (s *Store) refreshCatalogCopy(ctx context.Context) error {
 		"about_role_1_text":  true,
 		"marketplace_lead":   true,
 		"sdk_title":          true,
+		"benefit_1_title":    true,
+		"benefit_1_text":     true,
+		"benefit_2_title":    true,
+		"benefit_2_text":     true,
+		"benefit_3_title":    true,
+		"benefit_3_text":     true,
+		"benefit_4_title":    true,
+		"benefit_4_text":     true,
+		"benefit_5_title":    true,
+		"benefit_5_text":     true,
 	}
 	for _, row := range contentSeed() {
 		if !keep[row.key] {
@@ -450,10 +460,36 @@ func contentSeed() []seedRow {
 	return []seedRow{
 		{key: "hero_kicker", lang: "ru", value: "ОсОО «Квантум Сейф» · резидент ПВТ КР № 799/10-С-26"},
 		{key: "hero_kicker", lang: "en", value: "Kvantum Safe LLC · HTP Resident No. 799/10-С-26"},
-		{key: "hero_title", lang: "ru", value: "Автономная платформа разработки ИИ-агентов, Red-Team аудита и распределённых GPU/CPU вычислений"},
-		{key: "hero_title", lang: "en", value: "Autonomous Platform for AI Agent Development, Red-Team Auditing & Distributed GPU/CPU Compute"},
-		{key: "hero_lead", lang: "ru", value: "Создаем защищенных ИИ-агентов под ключ, проводим автоматический Red-Team аудит до запуска и сдаем GPU/CPU серверы в Центральной Азии на 30–50% дешевле облаков ЕС и ОАЭ. Разработано на базе запатентованного ядра KvantumSafe Pro Framework SDK (Свидетельство КР № 1259 от 09.11.2026 г.)."},
-		{key: "hero_lead", lang: "en", value: "We build turnkey protected AI agents, run an automatic Red-Team audit before launch, and rent GPU/CPU servers in Central Asia at 30–50% less than EU and UAE clouds. Built on the patented KvantumSafe Pro Framework SDK core (Kyrgyz Republic Certificate No. 1259 dated Nov 9, 2026)."},
+		{key: "hero_title", lang: "ru", value: "Живые эмоции людей: видео и голос для обучения роботов и ИИ"},
+		{key: "hero_title", lang: "en", value: "Human Emotion & Multimodal Audio-Video Datasets"},
+		{key: "hero_lead", lang: "ru", value: "Записываем естественную мимику и живую речь на русском, кыргызском, узбекском и английском языках. В каждом видео записано устное согласие участника. Постоянные и оптовые клиенты могут сами вписывать свои сценарии заданий прямо на платформе."},
+		{key: "hero_lead", lang: "en", value: "Natural facial expressions and emotional speech in English, Russian, Kyrgyz, and Uzbek. Every clip includes on-camera spoken consent. Repeat and bulk clients can write and launch their own custom recording scenarios directly on our platform."},
+
+		{key: "benefit_1_title", lang: "ru", value: "Живые эмоции (Видео + Голос)"},
+		{key: "benefit_1_text", lang: "ru", value: "С устным согласием в кадре для этичного обучения ИИ."},
+		{key: "benefit_1_title", lang: "en", value: "Live Emotions (Video + Voice)"},
+		{key: "benefit_1_text", lang: "en", value: "With on-camera spoken consent for ethical AI training."},
+
+		{key: "benefit_2_title", lang: "ru", value: "Свой конструктор сценариев"},
+		{key: "benefit_2_text", lang: "ru", value: "На сайте для постоянных и оптовых заказчиков."},
+		{key: "benefit_2_title", lang: "en", value: "Custom Scenario Builder"},
+		{key: "benefit_2_text", lang: "en", value: "Directly on the platform for repeat and bulk clients."},
+
+		{key: "benefit_3_title", lang: "ru", value: "Съемка реального мира"},
+		{key: "benefit_3_text", lang: "ru", value: "Центральная Азия: улицы, быт, транспорт для робототехники."},
+		{key: "benefit_3_title", lang: "en", value: "Real-World Capture"},
+		{key: "benefit_3_text", lang: "en", value: "Central Asia: streets, lifestyle, transport for robotics."},
+
+		{key: "benefit_4_title", lang: "ru", value: "Трёхъязычный голосовой хаб"},
+		{key: "benefit_4_text", lang: "ru", value: "Русский, Кыргызский, Узбекский + Английский."},
+		{key: "benefit_4_title", lang: "en", value: "Trilingual Voice Hub"},
+		{key: "benefit_4_text", lang: "en", value: "Russian, Kyrgyz, Uzbek + English."},
+
+		{key: "benefit_5_title", lang: "ru", value: "Закрытый контур разметки"},
+		{key: "benefit_5_text", lang: "ru", value: "На наших серверах + официальный договор с резидентом ПВТ КР (0% НДС)."},
+		{key: "benefit_5_title", lang: "en", value: "Secure Data Labeling"},
+		{key: "benefit_5_text", lang: "en", value: "On-premise servers + official contract with HTP resident (0% VAT)."},
+
 		{key: "crypto_stack", lang: "ru", value: "Профиль защиты: архитектурная защита шлюзов, проверка целостности сообщений SWIFT и XML, ИИ-аудит комплаенса."},
 		{key: "crypto_stack", lang: "en", value: "Protection profile: architectural gateway protection, SWIFT and XML message-integrity checks, and an AI compliance audit."},
 		{key: "intake_label", lang: "ru", value: "Домен организации"},

@@ -106,5 +106,29 @@
     {{end}}
     <script src="/static/js/studio.js" defer></script>
   </section>
+  <section class="pro-block" aria-labelledby="modules-title">
+    <h2 id="modules-title">{{if eq .Lang "en"}}Ready-made industry modules{{else}}Готовые отраслевые модули{{end}}</h2>
+    <div class="triad triad-3">
+      <article class="triad-card">
+        <p class="module">P2P / QR</p>
+        <h3>{{if eq .Lang "en"}}Anti-fraud scanner for receipts{{else}}Антифрод-сканер чеков и квитанций{{end}}</h3>
+        <p>{{if eq .Lang "en"}}Automated review of payment proofs for high-risk operations.{{else}}Автоматическая проверка подтверждений платежа для высокорисковых операций.{{end}}</p>
+        <p class="hint"><a href="https://t.me/kvantumsafe_p2p_bot" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Open Demo Bot{{else}}Открыть демо-бота{{end}}</a></p>
+      </article>
+      <article class="triad-card">
+        <p class="module">NBKR KR</p>
+        <h3>{{if eq .Lang "en"}}Compliance transfer filter{{else}}Комплаенс-фильтр переводов{{end}}</h3>
+        <p>{{if eq .Lang "en"}}Screening against the National Bank rules and thresholds.{{else}}Скрининг по правилам и порогам Национального банка.{{end}}</p>
+        <p class="hint"><a href="https://t.me/kvantumsafe_nbkr_bot" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Open Demo Bot{{else}}Открыть демо-бота{{end}}</a></p>
+      </article>
+      <article class="triad-card">
+        <p class="module">CEO & Export Guard</p>
+        <h3>{{if eq .Lang "en"}}AI orchestrator and export revenue control{{else}}ИИ-оркестратор и контроль экспортной выручки{{end}}</h3>
+        <p>{{if eq .Lang "en"}}Strategic control of currency flows and export revenue requirements.{{else}}Стратегический контроль валютных потоков и требований по экспортной выручке.{{end}}</p>
+        <p class="hint"><a href="https://t.me/kvantumsafe_official" target="_blank" rel="noopener noreferrer">{{if eq .Lang "en"}}Request Demo{{else}}Запросить демо{{end}}</a></p>
+      </article>
+    </div>
+  </section>
+
 </div>
 {{end}}

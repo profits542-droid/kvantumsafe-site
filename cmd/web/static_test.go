@@ -116,7 +116,9 @@ func TestStudioIndustryModules(t *testing.T) {
 		"ИИ-оркестратор и контроль экспортной выручки (CEO & Export Guard)",
 		"Тестировать в Telegram",
 		"Открыть демо в Telegram",
-		`href="https://t.me/kvantumsafe_official"`,
+		`href="https://t.me/kvantumsafe_p2p_bot"`,
+		`href="https://t.me/kvantumsafe_nbkr_bot"`,
+		`href="https://t.me/KvantumSafe_Lead_Bot"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("studio page missing %s", want)

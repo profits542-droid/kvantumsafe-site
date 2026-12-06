@@ -229,6 +229,64 @@ func (s *Store) RecentDomainChecks(ctx context.Context, limit int) ([]DomainChec
 	return out, rows.Err()
 }
 
+
+type VoletPayment struct {
+	ID              int64
+	OrderID         string
+	Project         string
+	UserID          string
+	Amount          float64
+	Currency        string
+	Status          string
+	VoletTransferID string
+	CreatedAt       time.Time
+	PaidAt          *time.Time
+}
+
+func (s *Store) CreateVoletPayment(ctx context.Context, p VoletPayment) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO volet_payments (order_id, project, user_id, amount, currency, status, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		p.OrderID, p.Project, p.UserID, p.Amount, p.Currency, p.Status, p.CreatedAt.UTC().Format(time.RFC3339Nano),
+	)
+	return err
+}
+
+func (s *Store) GetVoletPayment(ctx context.Context, orderID string) (*VoletPayment, error) {
+	var p VoletPayment
+	var createdAt string
+	var paidAt sql.NullString
+	err := s.db.QueryRowContext(ctx, `
+		SELECT id, order_id, project, user_id, amount, currency, status, volet_transfer_id, created_at, paid_at
+		FROM volet_payments WHERE order_id = ?`, orderID,
+	).Scan(&p.ID, &p.OrderID, &p.Project, &p.UserID, &p.Amount, &p.Currency, &p.Status, &p.VoletTransferID, &createdAt, &paidAt)
+	if err != nil {
+		return nil, err
+	}
+	p.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdAt)
+	if paidAt.Valid {
+		t, _ := time.Parse(time.RFC3339Nano, paidAt.String)
+		p.PaidAt = &t
+	}
+	return &p, nil
+}
+
+func (s *Store) MarkVoletPaymentPaid(ctx context.Context, orderID, transferID string) error {
+	_, err := s.db.ExecContext(ctx, `
+		UPDATE volet_payments
+		SET status = 'paid', volet_transfer_id = ?, paid_at = ?
+		WHERE order_id = ? AND status = 'pending'`,
+		transferID, time.Now().UTC().Format(time.RFC3339Nano), orderID,
+	)
+	return err
+}
+
+func (s *Store) IsVoletTransferExists(ctx context.Context, transferID string) (bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM volet_payments WHERE volet_transfer_id = ?`, transferID).Scan(&n)
+	return n > 0, err
+}
+
 func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])

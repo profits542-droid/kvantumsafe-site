@@ -64,6 +64,10 @@ func main() {
 	mux.HandleFunc("POST /admin/edit-content", app.EditContent)
 	mux.HandleFunc("POST /admin/edit-product", app.EditProduct)
 	mux.HandleFunc("GET /admin", app.Admin)
+	mux.HandleFunc("POST /api/volet/create", app.VoletCreatePayment)
+	mux.HandleFunc("OPTIONS /api/volet/create", app.VoletCreatePayment)
+	mux.HandleFunc("POST /api/webhooks/volet", app.VoletWebhook)
+
 	mux.Handle("GET /static/", staticHandler(filepath.Join(root, "ui", "static")))
 	mux.Handle("GET /docs/", docsHandler(filepath.Join(root, "ui", "static", "docs")))
 

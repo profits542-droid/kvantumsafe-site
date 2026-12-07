@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -497,6 +498,15 @@ func (a *App) HandleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Проверяем заголовок X-Telegram-Bot-Api-Secret-Token, если секрет задан
+	if os.Getenv("TELEGRAM_SECRET_TOKEN") != "" {
+		if r.Header.Get("X-Telegram-Bot-Api-Secret-Token") != os.Getenv("TELEGRAM_SECRET_TOKEN") {
+			log.Printf("telegram webhook: invalid secret token")
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+	}
+
 	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
 
 	var update telegram.Update
@@ -505,6 +515,9 @@ func (a *App) HandleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		return
 	}
+
+	// Логируем получение Update
+	log.Printf("telegram webhook: received update_id=%d, has_callback_query=%v", update.UpdateID, update.CallbackQuery != nil)
 
 	// Быстро отвечаем Telegram OK (200)
 	w.WriteHeader(http.StatusOK)

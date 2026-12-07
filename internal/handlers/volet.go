@@ -204,7 +204,8 @@ func (a *App) InternalPayout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// ConstantTimeCompare требует одинаковую длину, поэтому добавляем проверку
-	if len(secretHeader) != len(expectedSecret) || 1 == subtle.ConstantTimeCompare([]byte(secretHeader), []byte(expectedSecret)) {
+	// ConstantTimeCompare возвращает 1 если значения совпадают, 0 если нет
+	if len(secretHeader) != len(expectedSecret) || 1 != subtle.ConstantTimeCompare([]byte(secretHeader), []byte(expectedSecret)) {
 		log.Printf("internal payout: invalid secret header")
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return

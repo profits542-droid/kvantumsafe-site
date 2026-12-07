@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"kvantum-safe-platform/internal/store"
+	"kvantum-safe-platform/internal/telegram"
 	"kvantum-safe-platform/internal/volet"
 )
 
@@ -174,6 +175,26 @@ func (a *App) VoletWebhook(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
+	// Send Telegram notification about successful payment
+	go func() {
+		tgConfig := telegram.LoadConfig()
+		message := fmt.Sprintf("💰 <b>Успешный платеж</b>\n\n"+
+			"Проект: <b>%s</b>\n"+
+			"User ID: <code>%s</code>\n"+
+			"Сумма: <b>%.2f %s</b>\n"+
+			"Order ID: <code>%s</code>\n"+
+			"Transfer ID: <code>%s</code>",
+			strings.ToUpper(payment.Project),
+			payment.UserID,
+			payment.Amount,
+			payment.Currency,
+			orderID,
+			transfer)
+		if err := telegram.SendMessage(tgConfig, message); err != nil {
+			log.Printf("telegram notification error: %v", err)
+		}
+	}()
+
 	w.WriteHeader(http.StatusOK)
 	fmt.Fprint(w, "OK")
 }
@@ -298,6 +319,28 @@ func (a *App) InternalPayout(w http.ResponseWriter, r *http.Request) {
 		}
 		// Обновляем статус на sent
 		_ = a.store.UpdatePayoutStatus(ctx, req.PayoutID, "sent", transferID)
+
+		// Send Telegram notification about successful payout
+		go func() {
+			tgConfig := telegram.LoadConfig()
+			message := fmt.Sprintf("💸 <b>Автовыплата выполнена</b>\n\n"+
+				"Проект: <b>%s</b>\n"+
+				"Метод: <b>%s</b>\n"+
+				"Получатель: <code>%s</code>\n"+
+				"Сумма: <b>%.2f %s</b>\n"+
+				"Payout ID: <code>%s</code>\n"+
+				"Transfer ID: <code>%s</code>",
+				strings.ToUpper(req.Project),
+				strings.ToUpper(req.Method),
+				req.Recipient,
+				req.Amount,
+				req.Currency,
+				req.PayoutID,
+				transferID)
+			if err := telegram.SendMessage(tgConfig, message); err != nil {
+				log.Printf("telegram notification error: %v", err)
+			}
+		}()
 	} else {
 		// USDT - отправляем как pending, так как это требует отдельной обработки
 		transferID = fmt.Sprintf("usdt-%s-%d", req.PayoutID, time.Now().Unix())
@@ -310,5 +353,138 @@ func (a *App) InternalPayout(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(volet.PayoutResponse{
 		Status:     "sent",
 		TransferID: transferID,
+	})
+}
+
+// HandleInternalPayoutPending обрабатывает POST /api/internal/payout-pending
+// Принимает заявку на выплату, сохраняет со статусом pending_approval и отправляет в Telegram с кнопками
+func (a *App) HandleInternalPayoutPending(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Проверяем заголовок X-Internal-Secret
+	config := volet.LoadConfig()
+	secretHeader := r.Header.Get("X-Internal-Secret")
+
+	if secretHeader == "" {
+		http.Error(w, "Missing X-Internal-Secret header", http.StatusUnauthorized)
+		return
+	}
+
+	expectedSecret := config.InternalSecret
+	if expectedSecret == "" {
+		log.Printf("payout-pending: INTERNAL_API_SECRET not configured")
+		http.Error(w, "Server misconfiguration", http.StatusInternalServerError)
+		return
+	}
+
+	if len(secretHeader) != len(expectedSecret) || 1 != subtle.ConstantTimeCompare([]byte(secretHeader), []byte(expectedSecret)) {
+		log.Printf("payout-pending: invalid secret header")
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	// Парсим JSON запрос
+	var req volet.Payout
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	// Валидируем обязательные поля
+	if req.PayoutID == "" || req.Project == "" || req.Method == "" || req.Recipient == "" {
+		http.Error(w, "Missing required fields", http.StatusBadRequest)
+		return
+	}
+
+	if req.Amount <= 0 || req.Currency == "" {
+		http.Error(w, "Invalid amount or currency", http.StatusBadRequest)
+		return
+	}
+
+	// Нормализуем значения
+	project := strings.ToLower(req.Project)
+	method := strings.ToLower(req.Method)
+
+	if project != "tasks" && project != "cloud" {
+		http.Error(w, "Invalid project: must be 'tasks' or 'cloud'", http.StatusBadRequest)
+		return
+	}
+
+	if method != "volet" && method != "usdt" {
+		http.Error(w, "Invalid method: must be 'volet' or 'usdt'", http.StatusBadRequest)
+		return
+	}
+
+	ctx, cancel := requestContext(r)
+	defer cancel()
+
+	// Проверяем, не была ли уже эта выплата обработана
+	existing, err := a.store.GetPayout(ctx, req.PayoutID)
+	if err == nil && existing != nil {
+		log.Printf("payout-pending: duplicate payout_id %s, status: %s", req.PayoutID, existing.Status)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(volet.PayoutResponse{
+			Status:     existing.Status,
+			TransferID: existing.TransferID,
+		})
+		return
+	}
+
+	// Сохраняем заявку со статусом pending_approval
+	payout := store.Payout{
+		PayoutID:  req.PayoutID,
+		Project:   project,
+		Method:    method,
+		Recipient: req.Recipient,
+		Amount:    req.Amount,
+		Currency:  strings.ToUpper(req.Currency),
+		Status:    "pending_approval",
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+
+	if err := a.store.CreatePayout(ctx, payout); err != nil {
+		log.Printf("payout-pending: failed to create payout %s: %v", req.PayoutID, err)
+		http.Error(w, "Failed to save payout request", http.StatusInternalServerError)
+		return
+	}
+
+	// Отправляем сообщение в Telegram с inline-кнопками
+	go func() {
+		tgConfig := telegram.LoadConfig()
+		message := fmt.Sprintf("⏳ <b>Новая заявка на выплату</b>\n\n"+
+			"Проект: <b>%s</b>\n"+
+			"Метод: <b>%s</b>\n"+
+			"Получатель: <code>%s</code>\n"+
+			"Сумма: <b>%.2f %s</b>\n"+
+			"Payout ID: <code>%s</code>\n\n"+
+			"Выберите действие:",
+			strings.ToUpper(payout.Project),
+			strings.ToUpper(payout.Method),
+			payout.Recipient,
+			payout.Amount,
+			payout.Currency,
+			payout.PayoutID)
+
+		buttons := [][]telegram.InlineButton{
+			{
+				{Text: "✅ Одобрить", CallbackData: fmt.Sprintf("approve_payout:%s", payout.PayoutID)},
+				{Text: "❌ Отклонить", CallbackData: fmt.Sprintf("reject_payout:%s", payout.PayoutID)},
+			},
+		}
+
+		if _, err := telegram.SendMessageWithButtons(tgConfig, message, buttons); err != nil {
+			log.Printf("telegram notification error: %v", err)
+		}
+	}()
+
+	// Возвращаем успешный ответ
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(volet.PayoutResponse{
+		Status: "pending_approval",
 	})
 }

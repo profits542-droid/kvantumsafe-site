@@ -337,6 +337,43 @@ func (s *Store) UpdatePayoutStatus(ctx context.Context, payoutID, status, transf
 	return err
 }
 
+// UpdatePayoutWithMessageID обновляет статус выплаты и сохраняет telegram_message_id
+func (s *Store) UpdatePayoutWithMessageID(ctx context.Context, payoutID, status, transferID string, messageID int) error {
+	_, err := s.db.ExecContext(ctx, `
+		UPDATE volet_payouts
+		SET status = ?, transfer_id = ?, telegram_message_id = ?, updated_at = ?
+		WHERE payout_id = ?`,
+		status, transferID, messageID, time.Now().UTC().Format(time.RFC3339Nano), payoutID,
+	)
+	return err
+}
+
+// GetPendingPayouts возвращает список выплат со статусом pending_approval
+func (s *Store) GetPendingPayouts(ctx context.Context) ([]Payout, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
+		FROM volet_payouts
+		WHERE status = 'pending_approval'
+		ORDER BY created_at DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var payouts []Payout
+	for rows.Next() {
+		var p Payout
+		var createdAt, updatedAt string
+		if err := rows.Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &createdAt, &updatedAt); err != nil {
+			return nil, err
+		}
+		p.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdAt)
+		p.UpdatedAt, _ = time.Parse(time.RFC3339Nano, updatedAt)
+		payouts = append(payouts, p)
+	}
+	return payouts, rows.Err()
+}
+
 func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])

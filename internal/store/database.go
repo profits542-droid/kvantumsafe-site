@@ -73,6 +73,19 @@ func (s *Store) migrateContent() error {
 			created_at TEXT NOT NULL,
 			paid_at TEXT
 		);
+		CREATE TABLE IF NOT EXISTS volet_payouts (
+			id INTEGER PRIMARY KEY,
+			payout_id TEXT NOT NULL UNIQUE,
+			project TEXT NOT NULL,
+			method TEXT NOT NULL,
+			recipient TEXT NOT NULL,
+			amount REAL NOT NULL,
+			currency TEXT NOT NULL,
+			status TEXT NOT NULL,
+			transfer_id TEXT,
+			created_at TEXT NOT NULL,
+			updated_at TEXT NOT NULL
+		);
 	`)
 	if err != nil {
 		return err

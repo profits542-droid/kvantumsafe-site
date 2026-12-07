@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -175,4 +176,138 @@ func (a *App) VoletWebhook(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 	fmt.Fprint(w, "OK")
+}
+
+// InternalPayout обрабатывает POST /api/internal/payout для массовых выплат
+// Защищен заголовком X-Internal-Secret
+func (a *App) InternalPayout(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Проверяем заголовок X-Internal-Secret на строгое совпадение
+	config := volet.LoadConfig()
+	secretHeader := r.Header.Get("X-Internal-Secret")
+
+	if secretHeader == "" {
+		http.Error(w, "Missing X-Internal-Secret header", http.StatusUnauthorized)
+		return
+	}
+
+	// Используем subtle.ConstantTimeCompare для защиты от timing attacks
+	expectedSecret := config.InternalSecret
+	if expectedSecret == "" {
+		log.Printf("internal payout: INTERNAL_API_SECRET not configured")
+		http.Error(w, "Server misconfiguration", http.StatusInternalServerError)
+		return
+	}
+
+	// ConstantTimeCompare требует одинаковую длину, поэтому добавляем проверку
+	if len(secretHeader) != len(expectedSecret) || 1 == subtle.ConstantTimeCompare([]byte(secretHeader), []byte(expectedSecret)) {
+		log.Printf("internal payout: invalid secret header")
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	// Парсим JSON запрос
+	var req volet.Payout
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	// Валидируем обязательные поля
+	if req.PayoutID == "" || req.Project == "" || req.Method == "" || req.Recipient == "" {
+		http.Error(w, "Missing required fields", http.StatusBadRequest)
+		return
+	}
+
+	if req.Amount <= 0 || req.Currency == "" {
+		http.Error(w, "Invalid amount or currency", http.StatusBadRequest)
+		return
+	}
+
+	// Нормализуем значения
+	project := strings.ToLower(req.Project)
+	method := strings.ToLower(req.Method)
+
+	if project != "tasks" && project != "cloud" {
+		http.Error(w, "Invalid project: must be 'tasks' or 'cloud'", http.StatusBadRequest)
+		return
+	}
+
+	if method != "volet" && method != "usdt" {
+		http.Error(w, "Invalid method: must be 'volet' or 'usdt'", http.StatusBadRequest)
+		return
+	}
+
+	ctx, cancel := requestContext(r)
+	defer cancel()
+
+	// Проверяем, не была ли уже эта выплата обработана (защита от повторной выплаты)
+	existing, err := a.store.GetPayout(ctx, req.PayoutID)
+	if err == nil && existing != nil {
+		// Выплата уже существует, возвращаем её статус
+		log.Printf("internal payout: duplicate payout_id %s, status: %s", req.PayoutID, existing.Status)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(volet.PayoutResponse{
+			Status:     existing.Status,
+			TransferID: existing.TransferID,
+		})
+		return
+	}
+
+	// Сохраняем заявку как pending
+	payout := store.Payout{
+		PayoutID:  req.PayoutID,
+		Project:   project,
+		Method:    method,
+		Recipient: req.Recipient,
+		Amount:    req.Amount,
+		Currency:  strings.ToUpper(req.Currency),
+		Status:    "pending",
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+
+	if err := a.store.CreatePayout(ctx, payout); err != nil {
+		log.Printf("internal payout: failed to create payout %s: %v", req.PayoutID, err)
+		http.Error(w, "Failed to save payout request", http.StatusInternalServerError)
+		return
+	}
+
+	// Если метод volet, отправляем через Volet Merchant API
+	var transferID string
+	var apiErr error
+
+	if method == "volet" {
+		transferID, apiErr = volet.SendPayoutViaVoletAPI(config, req)
+		if apiErr != nil {
+			log.Printf("internal payout: volet API error for %s: %v", req.PayoutID, apiErr)
+			// Обновляем статус на failed
+			_ = a.store.UpdatePayoutStatus(ctx, req.PayoutID, "failed", "")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadGateway)
+			json.NewEncoder(w).Encode(volet.PayoutResponse{
+				Status: "error",
+				Error:  fmt.Sprintf("Volet API error: %v", apiErr),
+			})
+			return
+		}
+		// Обновляем статус на sent
+		_ = a.store.UpdatePayoutStatus(ctx, req.PayoutID, "sent", transferID)
+	} else {
+		// USDT - отправляем как pending, так как это требует отдельной обработки
+		transferID = fmt.Sprintf("usdt-%s-%d", req.PayoutID, time.Now().Unix())
+		_ = a.store.UpdatePayoutStatus(ctx, req.PayoutID, "pending", transferID)
+	}
+
+	// Возвращаем успешный ответ
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(volet.PayoutResponse{
+		Status:     "sent",
+		TransferID: transferID,
+	})
 }

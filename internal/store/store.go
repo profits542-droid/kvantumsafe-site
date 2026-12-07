@@ -287,6 +287,56 @@ func (s *Store) IsVoletTransferExists(ctx context.Context, transferID string) (b
 	return n > 0, err
 }
 
+// Payout представляет массовую выплату
+type Payout struct {
+	ID         int64
+	PayoutID   string
+	Project    string
+	Method     string
+	Recipient  string
+	Amount     float64
+	Currency   string
+	Status     string    // pending|sent|completed|failed
+	TransferID string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+func (s *Store) CreatePayout(ctx context.Context, p Payout) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO volet_payouts (payout_id, project, method, recipient, amount, currency, status, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		p.PayoutID, p.Project, p.Method, p.Recipient, p.Amount, p.Currency, p.Status,
+		p.CreatedAt.UTC().Format(time.RFC3339Nano), p.UpdatedAt.UTC().Format(time.RFC3339Nano),
+	)
+	return err
+}
+
+func (s *Store) GetPayout(ctx context.Context, payoutID string) (*Payout, error) {
+	var p Payout
+	var createdAt, updatedAt string
+	err := s.db.QueryRowContext(ctx, `
+		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
+		FROM volet_payouts WHERE payout_id = ?`, payoutID,
+	).Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &createdAt, &updatedAt)
+	if err != nil {
+		return nil, err
+	}
+	p.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdAt)
+	p.UpdatedAt, _ = time.Parse(time.RFC3339Nano, updatedAt)
+	return &p, nil
+}
+
+func (s *Store) UpdatePayoutStatus(ctx context.Context, payoutID, status, transferID string) error {
+	_, err := s.db.ExecContext(ctx, `
+		UPDATE volet_payouts
+		SET status = ?, transfer_id = ?, updated_at = ?
+		WHERE payout_id = ?`,
+		status, transferID, time.Now().UTC().Format(time.RFC3339Nano), payoutID,
+	)
+	return err
+}
+
 func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])

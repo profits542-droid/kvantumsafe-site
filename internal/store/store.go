@@ -378,3 +378,112 @@ func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
 }
+
+// FinancialSummary содержит финансовую сводку
+type FinancialSummary struct {
+	TotalIncome      float64 // Общий оборот (принято USD)
+	TotalPayouts     float64 // Выплачено исполнителям (USD)
+	PlatformFee      float64 // Чистая комиссия платформы (USD) - 10%
+	ExportRevenue    float64 // Доля экспортной выручки
+}
+
+// GetFinancialSummary получает сводку по финансам
+func (s *Store) GetFinancialSummary(ctx context.Context) (FinancialSummary, error) {
+	var summary FinancialSummary
+	
+	// Получаем общий доход из платежей со статусом paid
+	err := s.db.QueryRowContext(ctx, `
+		SELECT COALESCE(SUM(amount), 0)
+		FROM volet_payments
+		WHERE status = 'paid' AND currency = 'USD'
+	`).Scan(&summary.TotalIncome)
+	if err != nil {
+		return summary, err
+	}
+
+	// Получаем всё выплачено со статусом sent или completed
+	err = s.db.QueryRowContext(ctx, `
+		SELECT COALESCE(SUM(amount), 0)
+		FROM volet_payouts
+		WHERE (status = 'sent' OR status = 'completed') AND currency = 'USD'
+	`).Scan(&summary.TotalPayouts)
+	if err != nil {
+		return summary, err
+	}
+
+	// Комиссия платформы = (доход - выплаты) * 10%
+	// Или комиссия = доход * 10%
+	summary.PlatformFee = summary.TotalIncome * 0.1
+	summary.ExportRevenue = summary.TotalIncome * 0.9 // 90% остаётся
+
+	return summary, nil
+}
+
+// ListVoletPayments получает список всех платежей с пагинацией
+func (s *Store) ListVoletPayments(ctx context.Context, limit, offset int) ([]VoletPayment, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, order_id, project, user_id, amount, currency, status, volet_transfer_id, created_at, paid_at
+		FROM volet_payments
+		ORDER BY created_at DESC
+		LIMIT ? OFFSET ?
+	`, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var payments []VoletPayment
+	for rows.Next() {
+		var p VoletPayment
+		var paidAt sql.NullString
+		err := rows.Scan(&p.ID, &p.OrderID, &p.Project, &p.UserID, &p.Amount, &p.Currency, &p.Status, &p.VoletTransferID, &p.CreatedAt, &paidAt)
+		if err != nil {
+			return nil, err
+		}
+		if paidAt.Valid {
+			t, _ := time.Parse(time.RFC3339Nano, paidAt.String)
+			p.PaidAt = &t
+		}
+		payments = append(payments, p)
+	}
+	return payments, rows.Err()
+}
+
+// CountVoletPayments получает общее количество платежей
+func (s *Store) CountVoletPayments(ctx context.Context) (int, error) {
+	var count int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM volet_payments`).Scan(&count)
+	return count, err
+}
+
+// ListPayouts получает список всех выплат с пагинацией
+func (s *Store) ListPayouts(ctx context.Context, limit, offset int) ([]Payout, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
+		FROM volet_payouts
+		ORDER BY created_at DESC
+		LIMIT ? OFFSET ?
+	`, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var payouts []Payout
+	for rows.Next() {
+		var p Payout
+		err := rows.Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &p.CreatedAt, &p.UpdatedAt)
+		if err != nil {
+			return nil, err
+		}
+		payouts = append(payouts, p)
+	}
+	return payouts, rows.Err()
+}
+
+// CountPayouts получает общее количество выплат
+func (s *Store) CountPayouts(ctx context.Context) (int, error) {
+	var count int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM volet_payouts`).Scan(&count)
+	return count, err
+}

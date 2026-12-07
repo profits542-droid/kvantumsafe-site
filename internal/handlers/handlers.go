@@ -61,6 +61,8 @@ type viewData struct {
 	Scan         scanView
 	Pitch        string
 	DeckRU       bool
+	Payments     []store.VoletPayment
+	Payouts      []store.Payout
 }
 
 type scanView struct {
@@ -111,6 +113,11 @@ func New(st *store.Store, root string) (*App, error) {
 		return nil, err
 	}
 	parsed["dashboard"] = dashboard
+	finance, err := template.ParseFiles(base, filepath.Join(root, "ui", "html", "admin", "finance.html"))
+	if err != nil {
+		return nil, err
+	}
+	parsed["finance"] = finance
 	dummy, err := bcrypt.GenerateFromPassword([]byte("not-a-real-password"), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err

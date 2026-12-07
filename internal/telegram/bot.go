@@ -217,6 +217,27 @@ func sendTelegramRequest(url string, payload interface{}) error {
 	return err
 }
 
+// SetWebhook регистрирует webhook в Telegram API
+func SetWebhook(config Config, webhookURL string) error {
+	if config.BotToken == "" {
+		log.Printf("telegram: bot token not configured for webhook")
+		return nil
+	}
+
+	url := fmt.Sprintf("https://api.telegram.org/bot%s/setWebhook", config.BotToken)
+	payload := map[string]interface{}{
+		"url":             webhookURL,
+		"allowed_updates": []string{"message", "callback_query"},
+	}
+
+	if err := sendTelegramRequest(url, payload); err != nil {
+		log.Printf("telegram: failed to set webhook: %v", err)
+		return err
+	}
+	log.Printf("telegram: webhook registered for %s", webhookURL)
+	return nil
+}
+
 // sendTelegramRequestWithResponse отправляет запрос к Telegram API и возвращает тело ответа
 func sendTelegramRequestWithResponse(url string, payload interface{}) ([]byte, error) {
 	payloadBytes, err := json.Marshal(payload)

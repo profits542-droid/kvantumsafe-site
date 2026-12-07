@@ -488,3 +488,119 @@ func (a *App) HandleInternalPayoutPending(w http.ResponseWriter, r *http.Request
 		Status: "pending_approval",
 	})
 }
+
+// HandleTelegramWebhook обрабатывает webhook от Telegram
+// Принимает Update с CallbackQuery для approve_payout: и reject_payout:
+func (a *App) HandleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
+
+	var update telegram.Update
+	if err := json.NewDecoder(r.Body).Decode(&update); err != nil {
+		log.Printf("telegram webhook: failed to decode update: %v", err)
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	// Быстро отвечаем Telegram OK (200)
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprint(w, "OK")
+
+	// Обрабатываем callback query в отдельной горутине
+	if update.CallbackQuery != nil {
+		go a.handleTelegramCallback(update.CallbackQuery)
+	}
+}
+
+// handleTelegramCallback обрабатывает нажатие на inline-кнопку в Telegram
+func (a *App) handleTelegramCallback(cq *telegram.CallbackQuery) {
+	tgConfig := telegram.LoadConfig()
+	defer func() {
+		// Отвечаем на callback query (убираем "часики" на кнопке)
+		_ = telegram.AnswerCallbackQuery(tgConfig, cq.ID, "")
+	}()
+
+	// Парсим callback_data: approve_payout:PAYOUT_ID или reject_payout:PAYOUT_ID
+	parts := strings.Split(cq.Data, ":")
+	if len(parts) != 2 {
+		log.Printf("telegram callback: invalid data format: %s", cq.Data)
+		return
+	}
+
+	action := parts[0]
+	payoutID := parts[1]
+
+	ctx, cancel := requestContext(nil)
+	defer cancel()
+
+	// Получаем информацию о выплате
+	payout, err := a.store.GetPayout(ctx, payoutID)
+	if err != nil {
+		log.Printf("telegram callback: payout not found: %s, error: %v", payoutID, err)
+		_ = telegram.AnswerCallbackQuery(tgConfig, cq.ID, "❌ Выплата не найдена")
+		return
+	}
+
+	if action == "approve_payout" {
+		// Одобряем выплату
+		config := volet.LoadConfig()
+		payoutReq := volet.Payout{
+			PayoutID:  payout.PayoutID,
+			Project:   payout.Project,
+			Method:    payout.Method,
+			Recipient: payout.Recipient,
+			Amount:    payout.Amount,
+			Currency:  payout.Currency,
+		}
+
+		transferID, apiErr := volet.SendPayoutViaVoletAPI(config, payoutReq)
+		if apiErr != nil {
+			log.Printf("telegram callback approve: volet API error for %s: %v", payoutID, apiErr)
+			_ = a.store.UpdatePayoutStatus(ctx, payoutID, "failed", "")
+			editText := fmt.Sprintf("❌ <b>Ошибка выплаты</b>\\n\\n"+
+				"Payout ID: <code>%s</code>\\n"+
+				"Ошибка: %v\\n\\n"+
+				"<i>Не удалось отправить через Volet API</i>",
+				payoutID, apiErr)
+			_ = telegram.EditMessage(tgConfig, cq.Message.MessageID, editText)
+			return
+		}
+
+		// Обновляем статус на sent
+		_ = a.store.UpdatePayoutStatus(ctx, payoutID, "sent", transferID)
+
+		editText := fmt.Sprintf("✅ <b>Выплата одобрена и отправлена</b>\\n\\n"+
+			"Проект: <b>%s</b>\\n"+
+			"Сумма: <b>%.2f %s</b>\\n"+
+			"Получатель: <code>%s</code>\\n"+
+			"Transfer ID: <code>%s</code>",
+			strings.ToUpper(payout.Project),
+			payout.Amount,
+			payout.Currency,
+			payout.Recipient,
+			transferID)
+		_ = telegram.EditMessage(tgConfig, cq.Message.MessageID, editText)
+		_ = telegram.AnswerCallbackQuery(tgConfig, cq.ID, "✅ Выплата одобрена и отправлена")
+
+	} else if action == "reject_payout" {
+		// Отклоняем выплату
+		_ = a.store.UpdatePayoutStatus(ctx, payoutID, "rejected", "")
+
+		editText := fmt.Sprintf("❌ <b>Выплата отклонена</b>\\n\\n"+
+			"Проект: <b>%s</b>\\n"+
+			"Сумма: <b>%.2f %s</b>\\n"+
+			"Получатель: <code>%s</code>\\n\\n"+
+			"<i>Payout ID: %s</i>",
+			strings.ToUpper(payout.Project),
+			payout.Amount,
+			payout.Currency,
+			payout.Recipient,
+			payoutID)
+		_ = telegram.EditMessage(tgConfig, cq.Message.MessageID, editText)
+		_ = telegram.AnswerCallbackQuery(tgConfig, cq.ID, "❌ Выплата отклонена")
+	}
+}

@@ -1,0 +1,229 @@
+{{define "title"}}{{if eq .Lang "en"}}Finance ledger{{else}}Финансовый реестр{{end}}{{end}}
+
+{{define "main"}}
+<section class="desk cms">
+  <div class="desk-head">
+    <div>
+      <p class="eyebrow">{{if eq .Lang "en"}}Signed in as{{else}}Вы вошли как{{end}} {{.Username}}</p>
+      <h1>{{if eq .Lang "en"}}Finance ledger{{else}}Финансовый реестр{{end}}</h1>
+      <p class="lede tight">{{if eq .Lang "en"}}Payments, payouts, and financial summary. Export data as CSV for further analysis.{{else}}Платежи, выплаты и финансовая сводка. Выгрузите данные в CSV для анализа.{{end}}</p>
+    </div>
+    <form method="post" action="/admin/logout?lang={{.Lang}}">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button class="ghost" type="submit">{{if eq .Lang "en"}}Sign out{{else}}Выйти{{end}}</button>
+    </form>
+  </div>
+
+  <p class="hint"><a href="/admin?lang={{.Lang}}">{{if eq .Lang "en"}}Submitted domains{{else}}Отправленные домены{{end}}</a> · <a href="/admin/dashboard?lang={{.Lang}}">{{if eq .Lang "en"}}Content desk{{else}}Управление контентом{{end}}</a></p>
+
+  <!-- Financial Summary Cards -->
+  <h2>{{if eq .Lang "en"}}Summary{{else}}Сводка{{end}}</h2>
+  <div class="finance-cards">
+    <div class="finance-card">
+      <div class="card-label">{{if eq .Lang "en"}}Total income{{else}}Общий оборот{{end}}</div>
+      <div class="card-value">{{index .Text "total_income"}}</div>
+      <div class="card-unit">USD</div>
+    </div>
+    <div class="finance-card">
+      <div class="card-label">{{if eq .Lang "en"}}Total payouts{{else}}Выплачено{{end}}</div>
+      <div class="card-value">{{index .Text "total_payouts"}}</div>
+      <div class="card-unit">USD</div>
+    </div>
+    <div class="finance-card">
+      <div class="card-label">{{if eq .Lang "en"}}Platform fee (10%){{else}}Комиссия платформы (10%){{end}}</div>
+      <div class="card-value">{{index .Text "platform_fee"}}</div>
+      <div class="card-unit">USD</div>
+    </div>
+    <div class="finance-card">
+      <div class="card-label">{{if eq .Lang "en"}}Export revenue (PVT){{else}}Доля экспорта (ПВТ){{end}}</div>
+      <div class="card-value">{{index .Text "export_revenue"}}</div>
+      <div class="card-unit">USD</div>
+    </div>
+  </div>
+
+  <!-- Export Button -->
+  <div class="export-controls">
+    <a href="/admin/finance/export.csv?lang={{.Lang}}" class="cta" download>
+      {{if eq .Lang "en"}}Download CSV{{else}}Скачать CSV{{end}}
+    </a>
+  </div>
+
+  <!-- Payments Table -->
+  <h2>{{if eq .Lang "en"}}Payments{{else}}Платежи{{end}}</h2>
+  <div class="table-wrapper">
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>{{if eq .Lang "en"}}Order ID{{else}}ID заказа{{end}}</th>
+          <th>{{if eq .Lang "en"}}Project{{else}}Проект{{end}}</th>
+          <th>{{if eq .Lang "en"}}Amount{{else}}Сумма{{end}}</th>
+          <th>{{if eq .Lang "en"}}Currency{{else}}Валюта{{end}}</th>
+          <th>{{if eq .Lang "en"}}Status{{else}}Статус{{end}}</th>
+          <th>{{if eq .Lang "en"}}Date{{else}}Дата{{end}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Payments}}
+        <tr>
+          <td class="mono">{{.OrderID}}</td>
+          <td>{{.Project}}</td>
+          <td class="text-right">{{printf "%.2f" .Amount}}</td>
+          <td>{{.Currency}}</td>
+          <td class="status-{{.Status}}">{{.Status}}</td>
+          <td>{{.CreatedAt}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  {{if eq (index .Text "total_payments_count") "0"}}
+  <p class="hint">{{if eq .Lang "en"}}No payments yet.{{else}}Платежей ещё нет.{{end}}</p>
+  {{end}}
+
+  <!-- Payouts Table -->
+  <h2>{{if eq .Lang "en"}}Payouts{{else}}Выплаты{{end}}</h2>
+  <div class="table-wrapper">
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>{{if eq .Lang "en"}}Payout ID{{else}}ID выплаты{{end}}</th>
+          <th>{{if eq .Lang "en"}}Project{{else}}Проект{{end}}</th>
+          <th>{{if eq .Lang "en"}}Amount{{else}}Сумма{{end}}</th>
+          <th>{{if eq .Lang "en"}}Currency{{else}}Валюта{{end}}</th>
+          <th>{{if eq .Lang "en"}}Status{{else}}Статус{{end}}</th>
+          <th>{{if eq .Lang "en"}}Recipient{{else}}Получатель{{end}}</th>
+          <th>{{if eq .Lang "en"}}Method{{else}}Метод{{end}}</th>
+          <th>{{if eq .Lang "en"}}Date{{else}}Дата{{end}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Payouts}}
+        <tr>
+          <td class="mono">{{.PayoutID}}</td>
+          <td>{{.Project}}</td>
+          <td class="text-right">{{printf "%.2f" .Amount}}</td>
+          <td>{{.Currency}}</td>
+          <td class="status-{{.Status}}">{{.Status}}</td>
+          <td>{{.Recipient}}</td>
+          <td>{{.Method}}</td>
+          <td>{{.CreatedAt}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  {{if eq (index .Text "total_payouts_count") "0"}}
+  <p class="hint">{{if eq .Lang "en"}}No payouts yet.{{else}}Выплат ещё нет.{{end}}</p>
+  {{end}}
+
+  <style>
+    .finance-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .finance-card {
+      border: 1px solid #ddd;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      background: #f9f9f9;
+    }
+
+    .card-label {
+      font-size: 0.875rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-value {
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: #000;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-unit {
+      font-size: 0.875rem;
+      color: #999;
+    }
+
+    .export-controls {
+      margin: 2rem 0;
+    }
+
+    .export-controls .cta {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background: #000;
+      color: #fff;
+      border-radius: 0.25rem;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .export-controls .cta:hover {
+      background: #333;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+
+    .finance-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .finance-table thead {
+      background: #f0f0f0;
+    }
+
+    .finance-table th {
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .finance-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .finance-table tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .finance-table .mono {
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+
+    .finance-table .text-right {
+      text-align: right;
+    }
+
+    .finance-table .status-completed {
+      color: #0a7f0f;
+      font-weight: 600;
+    }
+
+    .finance-table .status-pending {
+      color: #a67f00;
+      font-weight: 600;
+    }
+
+    .finance-table .status-failed {
+      color: #9b0000;
+      font-weight: 600;
+    }
+  </style>
+</section>
+{{end}}

@@ -136,3 +136,138 @@ func dashboardPath(lang string, saved bool) string {
 	}
 	return path
 }
+
+// FinanceRow представляет строку в таблице финансов
+type FinanceRow struct {
+	Type       string  // "payment" или "payout"
+	ID         string  // order_id или payout_id
+	Project    string
+	Amount     float64
+	Currency   string
+	Status     string
+	CreatedAt  string
+	Recipient  string // для выплат
+	Method     string // для выплат
+}
+
+// FinancePageData содержит данные для страницы финансов
+type FinancePageData struct {
+	Summary      store.FinancialSummary
+	Payments     []store.VoletPayment
+	Payouts      []store.Payout
+	TotalPayments int
+	TotalPayouts int
+	Page         int
+	PageSize     int
+}
+
+// AdminFinance показывает финансовую сводку и таблицы платежей
+func (a *App) AdminFinance(w http.ResponseWriter, r *http.Request) {
+	username, ok := a.currentUser(r)
+	if !ok {
+		http.Redirect(w, r, "/admin/login?lang="+requestLang(r), http.StatusSeeOther)
+		return
+	}
+
+	ctx, cancel := requestContext(r)
+	defer cancel()
+
+	// Получаем финансовую сводку
+	summary, err := a.store.GetFinancialSummary(ctx)
+	if err != nil {
+		log.Printf("финансовая сводка: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	// Получаем списки платежей и выплат (с пагинацией)
+	page := 1
+	if p := r.URL.Query().Get("page"); p != "" {
+		if pNum, err := strconv.Atoi(p); err == nil && pNum > 0 {
+			page = pNum
+		}
+	}
+	pageSize := 20
+	offset := (page - 1) * pageSize
+
+	payments, err := a.store.ListVoletPayments(ctx, pageSize, offset)
+	if err != nil {
+		log.Printf("список платежей: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	payouts, err := a.store.ListPayouts(ctx, pageSize, offset)
+	if err != nil {
+		log.Printf("список выплат: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	totalPayments, _ := a.store.CountVoletPayments(ctx)
+	totalPayouts, _ := a.store.CountPayouts(ctx)
+
+	data := a.baseView(r)
+	data.Username = username
+	data.CSRF = issueCSRF(w)
+
+	// Добавляем финансовые данные в шаблон через поле Text
+	if data.Text == nil {
+		data.Text = make(map[string]string)
+	}
+	data.Text["total_income"] = fmt.Sprintf("%.2f", summary.TotalIncome)
+	data.Text["total_payouts"] = fmt.Sprintf("%.2f", summary.TotalPayouts)
+	data.Text["platform_fee"] = fmt.Sprintf("%.2f", summary.PlatformFee)
+	data.Text["export_revenue"] = fmt.Sprintf("%.2f", summary.ExportRevenue)
+	data.Text["total_payments_count"] = fmt.Sprintf("%d", totalPayments)
+	data.Text["total_payouts_count"] = fmt.Sprintf("%d", totalPayouts)
+	data.Text["current_page"] = fmt.Sprintf("%d", page)
+
+	// Добавляем платежи и выплаты непосредственно в viewData для шаблона
+	data.Payments = payments
+	data.Payouts = payouts
+
+	a.render(w, "finance", data)
+}
+
+// AdminFinanceExport экспортирует финансовые данные в CSV
+func (a *App) AdminFinanceExport(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.currentUser(r); !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	if r.Method != "GET" {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	ctx, cancel := requestContext(r)
+	defer cancel()
+
+	// Получаем все платежи и выплаты
+	payments, _ := a.store.ListVoletPayments(ctx, 10000, 0)
+	payouts, _ := a.store.ListPayouts(ctx, 10000, 0)
+
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", "attachment; filename=\"finance-export.csv\"")
+
+	// Пишем BOM для правильной кодировки в Excel
+	w.Write([]byte("\xef\xbb\xbf"))
+
+	// Заголовок CSV
+	fmt.Fprint(w, "Type,ID,Project,Amount,Currency,Status,Created At,Recipient,Method\n")
+
+	// Платежи
+	for _, p := range payments {
+		fmt.Fprintf(w, "Payment,%s,%s,%.2f,%s,%s,%s,,\n",
+			p.OrderID, p.Project, p.Amount, p.Currency, p.Status, p.CreatedAt)
+	}
+
+	// Выплаты
+	for _, p := range payouts {
+		fmt.Fprintf(w, "Payout,%s,%s,%.2f,%s,%s,%s,%s,%s\n",
+			p.PayoutID, p.Project, p.Amount, p.Currency, p.Status,
+			p.CreatedAt.Format("2006-01-02 15:04 UTC"), p.Recipient, p.Method)
+	}
+}

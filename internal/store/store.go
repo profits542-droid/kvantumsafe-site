@@ -254,18 +254,17 @@ func (s *Store) CreateVoletPayment(ctx context.Context, p VoletPayment) error {
 
 func (s *Store) GetVoletPayment(ctx context.Context, orderID string) (*VoletPayment, error) {
 	var p VoletPayment
-	var createdAt string
-	var paidAt sql.NullString
+	var createdAt, paidAt string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, order_id, project, user_id, amount, currency, status, volet_transfer_id, created_at, paid_at
+		SELECT id, order_id, project, user_id, amount, currency, status, COALESCE(volet_transfer_id, ''), created_at, COALESCE(paid_at, '')
 		FROM volet_payments WHERE order_id = ?`, orderID,
 	).Scan(&p.ID, &p.OrderID, &p.Project, &p.UserID, &p.Amount, &p.Currency, &p.Status, &p.VoletTransferID, &createdAt, &paidAt)
 	if err != nil {
 		return nil, err
 	}
 	p.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdAt)
-	if paidAt.Valid {
-		t, _ := time.Parse(time.RFC3339Nano, paidAt.String)
+	if paidAt != "" {
+		t, _ := time.Parse(time.RFC3339Nano, paidAt)
 		p.PaidAt = &t
 	}
 	return &p, nil
@@ -316,7 +315,7 @@ func (s *Store) GetPayout(ctx context.Context, payoutID string) (*Payout, error)
 	var p Payout
 	var createdAt, updatedAt string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
+		SELECT id, payout_id, project, method, recipient, amount, currency, status, COALESCE(transfer_id, ''), created_at, updated_at
 		FROM volet_payouts WHERE payout_id = ? OR CAST(id AS TEXT) = ?`, payoutID, payoutID,
 	).Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &createdAt, &updatedAt)
 	if err != nil {
@@ -351,7 +350,7 @@ func (s *Store) UpdatePayoutWithMessageID(ctx context.Context, payoutID, status,
 // GetPendingPayouts возвращает список выплат со статусом pending_approval
 func (s *Store) GetPendingPayouts(ctx context.Context) ([]Payout, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
+		SELECT id, payout_id, project, method, recipient, amount, currency, status, COALESCE(transfer_id, ''), created_at, updated_at
 		FROM volet_payouts
 		WHERE status = 'pending_approval'
 		ORDER BY created_at DESC`)
@@ -422,7 +421,7 @@ func (s *Store) GetFinancialSummary(ctx context.Context) (FinancialSummary, erro
 // ListVoletPayments получает список всех платежей с пагинацией
 func (s *Store) ListVoletPayments(ctx context.Context, limit, offset int) ([]VoletPayment, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, order_id, project, user_id, amount, currency, status, volet_transfer_id, created_at, paid_at
+		SELECT id, order_id, project, user_id, amount, currency, status, COALESCE(volet_transfer_id, ''), created_at, COALESCE(paid_at, '')
 		FROM volet_payments
 		ORDER BY created_at DESC
 		LIMIT ? OFFSET ?
@@ -435,13 +434,13 @@ func (s *Store) ListVoletPayments(ctx context.Context, limit, offset int) ([]Vol
 	var payments []VoletPayment
 	for rows.Next() {
 		var p VoletPayment
-		var paidAt sql.NullString
+		var paidAt string
 		err := rows.Scan(&p.ID, &p.OrderID, &p.Project, &p.UserID, &p.Amount, &p.Currency, &p.Status, &p.VoletTransferID, &p.CreatedAt, &paidAt)
 		if err != nil {
 			return nil, err
 		}
-		if paidAt.Valid {
-			t, _ := time.Parse(time.RFC3339Nano, paidAt.String)
+		if paidAt != "" {
+			t, _ := time.Parse(time.RFC3339Nano, paidAt)
 			p.PaidAt = &t
 		}
 		payments = append(payments, p)
@@ -459,7 +458,7 @@ func (s *Store) CountVoletPayments(ctx context.Context) (int, error) {
 // ListPayouts получает список всех выплат с пагинацией
 func (s *Store) ListPayouts(ctx context.Context, limit, offset int) ([]Payout, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
+		SELECT id, payout_id, project, method, recipient, amount, currency, status, COALESCE(transfer_id, ''), created_at, updated_at
 		FROM volet_payouts
 		ORDER BY created_at DESC
 		LIMIT ? OFFSET ?
@@ -472,10 +471,13 @@ func (s *Store) ListPayouts(ctx context.Context, limit, offset int) ([]Payout, e
 	var payouts []Payout
 	for rows.Next() {
 		var p Payout
-		err := rows.Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &p.CreatedAt, &p.UpdatedAt)
+		var createdAt, updatedAt string
+		err := rows.Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &createdAt, &updatedAt)
 		if err != nil {
 			return nil, err
 		}
+		p.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdAt)
+		p.UpdatedAt, _ = time.Parse(time.RFC3339Nano, updatedAt)
 		payouts = append(payouts, p)
 	}
 	return payouts, rows.Err()

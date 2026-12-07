@@ -18,10 +18,21 @@ type Config struct {
 }
 
 // LoadConfig загружает конфигурацию из переменных окружения
+// Поддерживает fallback для LEAD_BOT_TOKEN и ADMIN_CHAT_ID
 func LoadConfig() Config {
+	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
+	if botToken == "" {
+		botToken = os.Getenv("LEAD_BOT_TOKEN")
+	}
+
+	chatID := os.Getenv("TELEGRAM_CHAT_ID")
+	if chatID == "" {
+		chatID = os.Getenv("ADMIN_CHAT_ID")
+	}
+
 	return Config{
-		BotToken: os.Getenv("TELEGRAM_BOT_TOKEN"),
-		ChatID:   os.Getenv("TELEGRAM_CHAT_ID"),
+		BotToken: botToken,
+		ChatID:   chatID,
 	}
 }
 
@@ -39,7 +50,11 @@ func SendMessage(config Config, text string) error {
 		"parse_mode": "HTML",
 	}
 
-	return sendTelegramRequest(url, payload)
+	if err := sendTelegramRequest(url, payload); err != nil {
+		log.Printf("telegram: failed to send message: %v", err)
+		return err
+	}
+	return nil
 }
 
 // SendMessageWithButtons отправляет сообщение с inline-кнопками
@@ -59,6 +74,7 @@ func SendMessageWithButtons(config Config, text string, buttons [][]InlineButton
 
 	body, err := sendTelegramRequestWithResponse(url, payload)
 	if err != nil {
+		log.Printf("telegram: failed to send message with buttons: %v", err)
 		return 0, err
 	}
 
@@ -71,10 +87,12 @@ func SendMessageWithButtons(config Config, text string, buttons [][]InlineButton
 	}
 
 	if err := json.Unmarshal(body, &resp); err != nil {
+		log.Printf("telegram: failed to parse telegram response: %v", err)
 		return 0, fmt.Errorf("failed to parse telegram response: %w", err)
 	}
 
 	if !resp.Ok {
+		log.Printf("telegram: API returned ok=false for message with buttons")
 		return 0, fmt.Errorf("telegram API returned ok=false")
 	}
 
@@ -96,7 +114,11 @@ func EditMessage(config Config, messageID int, text string) error {
 		"parse_mode": "HTML",
 	}
 
-	return sendTelegramRequest(url, payload)
+	if err := sendTelegramRequest(url, payload); err != nil {
+		log.Printf("telegram: failed to edit message: %v", err)
+		return err
+	}
+	return nil
 }
 
 // InlineButton представляет inline-кнопку
@@ -182,7 +204,11 @@ func AnswerCallbackQuery(config Config, callbackID string, text string) error {
 		"text":              text,
 	}
 
-	return sendTelegramRequest(url, payload)
+	if err := sendTelegramRequest(url, payload); err != nil {
+		log.Printf("telegram: failed to answer callback query: %v", err)
+		return err
+	}
+	return nil
 }
 
 // sendTelegramRequest отправляет запрос к Telegram API без ожидания тела ответа

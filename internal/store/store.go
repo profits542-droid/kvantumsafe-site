@@ -317,7 +317,7 @@ func (s *Store) GetPayout(ctx context.Context, payoutID string) (*Payout, error)
 	var createdAt, updatedAt string
 	err := s.db.QueryRowContext(ctx, `
 		SELECT id, payout_id, project, method, recipient, amount, currency, status, transfer_id, created_at, updated_at
-		FROM volet_payouts WHERE payout_id = ?`, payoutID,
+		FROM volet_payouts WHERE payout_id = ? OR CAST(id AS TEXT) = ?`, payoutID, payoutID,
 	).Scan(&p.ID, &p.PayoutID, &p.Project, &p.Method, &p.Recipient, &p.Amount, &p.Currency, &p.Status, &p.TransferID, &createdAt, &updatedAt)
 	if err != nil {
 		return nil, err
@@ -331,8 +331,8 @@ func (s *Store) UpdatePayoutStatus(ctx context.Context, payoutID, status, transf
 	_, err := s.db.ExecContext(ctx, `
 		UPDATE volet_payouts
 		SET status = ?, transfer_id = ?, updated_at = ?
-		WHERE payout_id = ?`,
-		status, transferID, time.Now().UTC().Format(time.RFC3339Nano), payoutID,
+		WHERE payout_id = ? OR CAST(id AS TEXT) = ?`,
+		status, transferID, time.Now().UTC().Format(time.RFC3339Nano), payoutID, payoutID,
 	)
 	return err
 }
@@ -342,8 +342,8 @@ func (s *Store) UpdatePayoutWithMessageID(ctx context.Context, payoutID, status,
 	_, err := s.db.ExecContext(ctx, `
 		UPDATE volet_payouts
 		SET status = ?, transfer_id = ?, telegram_message_id = ?, updated_at = ?
-		WHERE payout_id = ?`,
-		status, transferID, messageID, time.Now().UTC().Format(time.RFC3339Nano), payoutID,
+		WHERE payout_id = ? OR CAST(id AS TEXT) = ?`,
+		status, transferID, messageID, time.Now().UTC().Format(time.RFC3339Nano), payoutID, payoutID,
 	)
 	return err
 }

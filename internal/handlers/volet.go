@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"fmt"
@@ -547,7 +548,7 @@ func (a *App) handleTelegramCallback(cq *telegram.CallbackQuery) {
 	action := parts[0]
 	payoutID := parts[1]
 
-	ctx, cancel := requestContext(nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	// Получаем информацию о выплате

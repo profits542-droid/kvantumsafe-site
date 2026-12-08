@@ -25,7 +25,18 @@ func main() {
 		log.Fatal(err)
 	}
 
-	dbPath := filepath.Join(root, "data", "kvantum.db")
+	// Determine database path with priority:
+	// 1. DB_PATH environment variable (if set)
+	// 2. /var/data directory (if exists)
+	// 3. Default relative path
+	var dbPath string
+	if env := os.Getenv("DB_PATH"); env != "" {
+		dbPath = env
+	} else if _, err := os.Stat("/var/data"); err == nil {
+		dbPath = "/var/data/kvantumsafe.db"
+	} else {
+		dbPath = filepath.Join(root, "data", "kvantum.db")
+	}
 	st, err := store.Open(dbPath)
 	if err != nil {
 		log.Fatalf("база данных: %v", err)

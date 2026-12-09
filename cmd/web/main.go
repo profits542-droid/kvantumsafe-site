@@ -13,7 +13,6 @@ import (
 
 	"kvantum-safe-platform/internal/handlers"
 	"kvantum-safe-platform/internal/store"
-	"kvantum-safe-platform/internal/telegram"
 )
 
 func main() {
@@ -25,18 +24,19 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Determine database path with priority:
-	// 1. DB_PATH environment variable (if set)
-	// 2. /var/data directory (if exists)
-	// 3. Default relative path
-	var dbPath string
-	if env := os.Getenv("DB_PATH"); env != "" {
-		dbPath = env
-	} else if _, err := os.Stat("/var/data"); err == nil {
-		dbPath = "/var/data/kvantumsafe.db"
-	} else {
-		dbPath = filepath.Join(root, "data", "kvantum.db")
+	// Определяем путь к базе данных
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		// Проверяем существование директории /var/data
+		if _, err := os.Stat("/var/data"); err == nil {
+			dbPath = "/var/data/kvantumsafe.db"
+		} else {
+			// Используем путь по умолчанию
+			dbPath = filepath.Join(root, "data", "kvantum.db")
+		}
 	}
+	log.Printf("используется база данных: %s", dbPath)
+
 	st, err := store.Open(dbPath)
 	if err != nil {
 		log.Fatalf("база данных: %v", err)
@@ -76,25 +76,8 @@ func main() {
 	mux.HandleFunc("POST /admin/edit-content", app.EditContent)
 	mux.HandleFunc("POST /admin/edit-product", app.EditProduct)
 	mux.HandleFunc("GET /admin", app.Admin)
-	mux.HandleFunc("GET /admin/finance", app.AdminFinance)
-	mux.HandleFunc("GET /admin/finance/export.csv", app.AdminFinanceExport)
-	mux.HandleFunc("POST /api/volet/create", app.VoletCreatePayment)
-	mux.HandleFunc("OPTIONS /api/volet/create", app.VoletCreatePayment)
-	mux.HandleFunc("POST /api/webhooks/volet", app.VoletWebhook)
-	mux.HandleFunc("POST /api/webhooks/telegram", app.HandleTelegramWebhook)
-	mux.HandleFunc("POST /api/internal/payout", app.InternalPayout)
-	mux.HandleFunc("POST /api/internal/payout-pending", app.HandleInternalPayoutPending)
-
 	mux.Handle("GET /static/", staticHandler(filepath.Join(root, "ui", "static")))
 	mux.Handle("GET /docs/", docsHandler(filepath.Join(root, "ui", "static", "docs")))
-
-	// Register Telegram webhook at startup
-	tgConfig := telegram.LoadConfig()
-	if tgConfig.BotToken != "" {
-		if err := telegram.SetWebhook(tgConfig, "https://kvantumsafe.tech/api/webhooks/telegram"); err != nil {
-			log.Printf("warning: failed to register telegram webhook: %v", err)
-		}
-	}
 
 	server := &http.Server{
 		Addr:              ":8080",
